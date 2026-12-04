@@ -1,0 +1,2504 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#f6f7f9">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="三月任务">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="format-detection" content="telephone=no">
+<title>三月任务管理</title>
+<style>
+  :root{
+    --bg:#f4f5f7; --card:#ffffff; --ink:#15181e; --sub:#6b7280; --line:#e5e7eb; --soft:#f7f8fa;
+    --accent:#2f6bff; --accent-weak:#eaf0ff;
+    --q1:#e5484d; --q2:#2f6bff; --q3:#e08600; --q4:#8b95a5;
+    --ok:#0f9d58; --warn:#e8a300; --danger:#e5484d;
+    --r:14px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",Roboto,sans-serif;
+    background:var(--bg); color:var(--ink); font-size:15px; line-height:1.5;
+    -webkit-text-size-adjust:100%; overflow-x:hidden;
+    padding-bottom:calc(84px + env(safe-area-inset-bottom));
+  }
+  button{font-family:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;}
+  input,select,textarea{font-family:inherit;}
+  h1,h2,h3,h4,p{margin:0;}
+  ::-webkit-scrollbar{width:0;height:0;}
+
+  /* ---------- top bar ---------- */
+  .top{
+    position:sticky;top:0;z-index:30;background:rgba(244,245,247,.94);
+    -webkit-backdrop-filter:saturate(180%) blur(10px);backdrop-filter:saturate(180%) blur(10px);
+    border-bottom:1px solid var(--line);
+    padding:calc(6px + env(safe-area-inset-top)) 12px 8px;
+  }
+  .top-row{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+  .brand{font-size:15px;font-weight:650;letter-spacing:.2px;display:flex;align-items:center;gap:6px;}
+  .brand i{display:inline-block;width:8px;height:8px;border-radius:3px;background:var(--accent);}
+  .top-actions{display:flex;gap:6px;}
+  .iconbtn{
+    width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;
+    background:var(--card);border:1px solid var(--line);color:#4b5563;
+  }
+  .iconbtn:active{background:#eef0f4;}
+  .weekbar{display:flex;align-items:center;gap:8px;margin-top:6px;}
+  .wkbtn{
+    width:44px;height:44px;border-radius:12px;background:var(--card);border:1px solid var(--line);
+    display:flex;align-items:center;justify-content:center;color:#374151;flex:0 0 auto;
+  }
+  .wkbtn:active{background:#eef0f4;}
+  .weekpill{
+    flex:1;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:11px;
+    padding:5px 8px;text-align:center;
+  }
+  .weekpill .wk{font-size:14px;font-weight:650;letter-spacing:.3px;}
+  .weekpill .wr{font-size:11.5px;color:var(--sub);margin-top:1px;}
+  .nowbtn{font-size:11px;color:var(--accent);background:var(--accent-weak);border-radius:8px;padding:3px 8px;margin-top:4px;display:inline-block;}
+
+  .banner{
+    margin-top:8px;display:flex;align-items:center;gap:8px;font-size:12px;
+    background:#fff7e6;border:1px solid #ffe2ae;color:#8a5a00;border-radius:10px;padding:7px 10px;
+  }
+  .banner .grow{flex:1;min-width:0;}
+  .banner b{font-weight:650;}
+
+  main{max-width:760px;margin:0 auto;padding:12px 12px 4px;}
+
+  /* ---------- generic ---------- */
+  .sec{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:16px 2px 8px;}
+  .sec:first-child{margin-top:2px;}
+  .sec h3{font-size:13px;font-weight:650;letter-spacing:.3px;color:#3d4450;}
+  .sec .meta{font-size:11.5px;color:var(--sub);}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px;}
+  .muted{color:var(--sub);}
+  .small{font-size:12px;}
+  .empty{
+    border:1px dashed #d8dbe2;border-radius:12px;padding:16px 12px;text-align:center;
+    color:var(--sub);font-size:12.5px;background:#fbfcfd;
+  }
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    height:42px;padding:0 16px;border-radius:12px;font-size:14px;font-weight:600;
+    background:var(--card);border:1px solid var(--line);
+  }
+  .btn:active{transform:scale(.99);}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;}
+  .btn.ghost{background:var(--soft);}
+  .btn.danger{color:#fff;background:var(--danger);border-color:var(--danger);}
+  .btn.wide{width:100%;}
+  .btn.sm{height:34px;padding:0 11px;font-size:12.5px;border-radius:10px;font-weight:600;}
+  .row{display:flex;gap:8px;align-items:center;}
+  .row.wrap{flex-wrap:wrap;}
+  .grow{flex:1;min-width:0;}
+
+  .chip{
+    display:inline-flex;align-items:center;gap:4px;font-size:11px;line-height:1;
+    padding:5px 7px;border-radius:7px;background:#f0f2f5;color:#5b6270;white-space:nowrap;
+  }
+  .chip.danger{background:#fdecec;color:#c0392b;}
+  .chip.warn{background:#fff4e0;color:#8a5a00;}
+  .chip.ok{background:#e8f6ee;color:#0f7a48;}
+  .chip.goal{background:#eef3ff;color:#2b5bd7;}
+  .chip.q{background:#f3f4f6;color:#4b5563;}
+  .chip.q1{background:#fdecec;color:#c0392b;}
+  .chip.q2{background:#eef3ff;color:#2b5bd7;}
+  .chip.q3{background:#fff4e0;color:#8a5a00;}
+  .chip.q4{background:#f1f3f6;color:#5b6270;}
+  .b{display:inline-flex;align-items:center;font-size:10px;line-height:1;padding:4px 5px;border-radius:5px;font-weight:650;letter-spacing:.2px;white-space:nowrap;}
+  .b.hard{background:#fdecec;color:#c0392b;}
+  .b.path{background:#fff2e0;color:#8a5a00;}
+  .b.urg{background:#f3ecff;color:#6b3fd4;}
+  .b.post{background:#fdecec;color:#c0392b;}
+  .b.block{background:#eef1f5;color:#4b5563;}
+  .b.done{background:#e8f6ee;color:#0f7a48;}
+
+  /* ---------- task card ---------- */
+  .task{
+    position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+    padding:11px 12px 11px 14px;margin-bottom:8px;overflow:hidden;
+  }
+  .task::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:#d9dde4;}
+  .task.q1::before{background:var(--q1);}
+  .task.q2::before{background:var(--q2);}
+  .task.q3::before{background:var(--q3);}
+  .task.q4::before{background:var(--q4);}
+  .task:active{background:#fafbfc;}
+  .task-top{display:flex;align-items:flex-start;gap:6px;}
+  .task-title{font-size:14.5px;font-weight:620;line-height:1.35;flex:1;min-width:0;word-break:break-word;}
+  .task-badges{display:flex;gap:4px;flex:0 0 auto;flex-wrap:wrap;justify-content:flex-end;max-width:45%;}
+  .task-na{font-size:12.5px;color:#4b5563;margin-top:3px;word-break:break-word;}
+  .task-na span{color:#9aa1ad;}
+  .task-meta{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px;}
+  .task-sub{font-size:11.5px;color:var(--sub);margin-top:5px;}
+
+  /* ---------- quadrant ---------- */
+  .qgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .qcell{
+    background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 10px;text-align:left;
+    border-top:3px solid #d9dde4;
+  }
+  .qcell.q1{border-top-color:var(--q1);}
+  .qcell.q2{border-top-color:var(--q2);}
+  .qcell.q3{border-top-color:var(--q3);}
+  .qcell.q4{border-top-color:var(--q4);}
+  .qcell.on{background:var(--accent-weak);border-color:#c8d8ff;}
+  .qcell .qn{font-size:12px;font-weight:650;color:#2b313b;display:flex;align-items:center;gap:5px;}
+  .qcell .qd{font-size:10.5px;color:var(--sub);margin-top:2px;}
+  .qcell .qm{font-size:11px;color:#6b7280;margin-top:4px;}
+  .dot{width:7px;height:7px;border-radius:2px;display:inline-block;}
+  .dot.q1{background:var(--q1);} .dot.q2{background:var(--q2);} .dot.q3{background:var(--q3);} .dot.q4{background:var(--q4);}
+
+  .qhead{display:flex;align-items:center;gap:6px;margin:16px 2px 7px;font-size:12.5px;font-weight:650;color:#2b313b;}
+  .qhead .meta{margin-left:auto;font-size:11px;color:var(--sub);font-weight:400;}
+
+  /* ---------- capacity ---------- */
+  .capcard{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:11px 12px;}
+  .capcard.warn{border-color:#ffe0ad;background:#fffdf7;}
+  .capcard.danger{border-color:#f8c9c9;background:#fffafa;}
+  .cap-top{display:flex;align-items:flex-start;gap:8px;}
+  .cap-num{font-size:19px;font-weight:700;letter-spacing:-.3px;}
+  .cap-num .u{font-size:12px;font-weight:500;color:var(--sub);}
+  .cap-sub{font-size:11.5px;color:var(--sub);margin-top:1px;}
+  .capbar{position:relative;height:9px;border-radius:6px;background:#ecedf1;margin-top:9px;overflow:hidden;}
+  .capfill{height:100%;border-radius:6px;background:var(--ok);transition:width .25s;}
+  .capfill.warn{background:var(--warn);}
+  .capfill.danger{background:var(--danger);}
+  .capmark{position:absolute;top:-2px;bottom:-2px;width:1.5px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.14);z-index:2;}
+  .caplist{margin-top:9px;border-top:1px dashed var(--line);padding-top:8px;}
+  .caplist .li{display:flex;gap:6px;font-size:12px;color:#4b5563;padding:2px 0;}
+
+  /* ---------- steps ---------- */
+  .steps{display:flex;gap:6px;margin-bottom:10px;}
+  .step{
+    flex:1;text-align:center;font-size:11.5px;padding:7px 4px;border-radius:9px;
+    background:var(--card);border:1px solid var(--line);color:var(--sub);
+  }
+  .step.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:650;}
+  .step.done{color:var(--accent);border-color:#c8d8ff;background:#f5f8ff;}
+  .stepnav{display:flex;gap:8px;margin-top:14px;}
+
+  .rev-row{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 11px;margin-bottom:8px;}
+  .rev-row.hot{border-color:#f6c9c9;background:#fffafa;}
+  .rev-head{display:flex;gap:6px;align-items:flex-start;}
+  .rev-title{font-size:13.5px;font-weight:620;flex:1;min-width:0;word-break:break-word;}
+  .rev-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
+  .act{
+    font-size:11.5px;padding:6px 9px;border-radius:8px;background:#f2f4f7;color:#3f4652;font-weight:600;
+  }
+  .act:active{background:#e6eaf0;}
+  .act.p{background:var(--accent-weak);color:#2b5bd7;}
+  .act.d{background:#fdecec;color:#c0392b;}
+
+  /* ---------- sheet ---------- */
+  .overlay{
+    position:fixed;inset:0;z-index:60;background:rgba(15,20,30,.42);
+    display:none;align-items:flex-end;justify-content:center;
+  }
+  .overlay.on{display:flex;}
+  .sheet{
+    background:#fff;width:100%;max-width:680px;max-height:88vh;display:flex;flex-direction:column;
+    border-radius:18px 18px 0 0;animation:up .2s ease-out;
+  }
+  @keyframes up{from{transform:translateY(18px);opacity:.6}to{transform:translateY(0);opacity:1}}
+  .sheet-head{
+    display:flex;align-items:center;gap:8px;padding:13px 14px 10px;border-bottom:1px solid var(--line);
+    position:sticky;top:0;background:#fff;border-radius:18px 18px 0 0;
+  }
+  .sheet-title{font-size:15px;font-weight:650;flex:1;min-width:0;word-break:break-word;}
+  .sheet-body{padding:12px 14px calc(16px + env(safe-area-inset-bottom));overflow-y:auto;-webkit-overflow-scrolling:touch;}
+  @media(min-width:640px){
+    .overlay{align-items:center;}
+    .sheet{border-radius:18px;max-height:82vh;}
+    .sheet-head{border-radius:18px 18px 0 0;}
+  }
+  .sheet-list .item{
+    display:flex;align-items:center;gap:10px;padding:12px 2px;border-bottom:1px solid var(--soft);
+    width:100%;text-align:left;
+  }
+  .sheet-list .item:last-child{border-bottom:0;}
+  .sheet-list .item .t{font-size:14px;font-weight:550;}
+  .sheet-list .item .d{font-size:11.5px;color:var(--sub);margin-top:1px;}
+  .sheet-list .item .arr{color:#c2c7d0;flex:0 0 auto;}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .grid4{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .pickbtn{
+    border:1px solid var(--line);background:var(--soft);border-radius:11px;padding:11px 10px;text-align:left;
+  }
+  .pickbtn .pt{font-size:13px;font-weight:600;}
+  .pickbtn .pd{font-size:11px;color:var(--sub);margin-top:2px;}
+  .pickbtn.on{border-color:var(--accent);background:var(--accent-weak);}
+
+  /* ---------- forms ---------- */
+  .field{margin:0 0 11px;}
+  .field label{display:block;font-size:11.5px;color:#5b6270;margin-bottom:5px;font-weight:550;}
+  .field input[type=text],.field input[type=number],.field input[type=date],.field input[type=month],.field select,.field textarea{
+    width:100%;font-size:16px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;
+    background:var(--soft);color:var(--ink);outline:none;-webkit-appearance:none;appearance:none;
+  }
+  .field textarea{min-height:64px;resize:vertical;line-height:1.45;}
+  .field select{background-image:linear-gradient(45deg,transparent 50%,#8b95a5 50%),linear-gradient(135deg,#8b95a5 50%,transparent 50%);
+    background-position:calc(100% - 16px) 18px,calc(100% - 11px) 18px;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:30px;}
+  .field input:focus,.field select:focus,.field textarea:focus{border-color:#b9ccff;background:#fff;}
+  .f2{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+  .check{display:flex;align-items:center;gap:8px;padding:9px 10px;background:var(--soft);border:1px solid var(--line);border-radius:10px;font-size:13px;}
+  .check input{width:18px;height:18px;accent-color:var(--accent);margin:0;}
+  .check.on{border-color:#c8d8ff;background:#f5f8ff;}
+  .hint{font-size:11px;color:#8b95a5;margin-top:5px;line-height:1.45;}
+  .sheet-actions{display:flex;gap:8px;margin-top:14px;}
+
+  /* ---------- tabbar ---------- */
+  .tabbar{
+    position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;
+    background:rgba(255,255,255,.97);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+    border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);
+  }
+  .tab{
+    flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0 7px;
+    font-size:10.5px;color:#98a0ad;
+  }
+  .tab.on{color:var(--accent);}
+  .tab svg{width:21px;height:21px;}
+  .fab{
+    position:fixed;right:15px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:41;
+    width:54px;height:54px;border-radius:50%;background:var(--accent);color:#fff;
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 10px 22px rgba(47,107,255,.36);border:0;
+  }
+  .fab:active{transform:scale(.95);}
+
+  #toast{
+    position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translate(-50%,10px);
+    background:rgba(20,24,32,.92);color:#fff;font-size:12.5px;padding:9px 14px;border-radius:10px;
+    max-width:82vw;text-align:center;z-index:90;opacity:0;pointer-events:none;transition:.22s;line-height:1.4;
+  }
+  #toast.on{opacity:1;transform:translate(-50%,0);}
+
+  .kv{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;padding:7px 0;border-bottom:1px solid var(--soft);}
+  .kv:last-child{border-bottom:0;}
+  .kv .k{color:var(--sub);}
+  .kv .v{font-weight:550;text-align:right;word-break:break-word;}
+  .bar{height:7px;background:#eceef2;border-radius:5px;overflow:hidden;margin-top:7px;}
+  .bar i{display:block;height:100%;background:var(--accent);border-radius:5px;}
+  .proj{
+    display:flex;align-items:center;gap:9px;padding:9px 10px;background:var(--card);border:1px solid var(--line);
+    border-radius:11px;margin-bottom:7px;
+  }
+  .proj .pn{font-size:13px;font-weight:600;flex:1;min-width:0;word-break:break-word;}
+  .proj .pm{font-size:11px;color:var(--sub);}
+  .tagline{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;}
+  .searchbox{display:flex;gap:8px;align-items:center;}
+  .searchbox input{flex:1;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--soft);outline:none;}
+  .hr{height:1px;background:var(--line);margin:14px 0;}
+  .note{font-size:11.5px;color:#8a5a00;background:#fff8e8;border:1px solid #ffe4b3;border-radius:10px;padding:8px 10px;line-height:1.5;}
+  .note.blue{color:#2b5bd7;background:#f3f7ff;border-color:#d5e2ff;}
+</style>
+</head>
+<body>
+
+<svg style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12"/><path d="M4 6l1.6 1.6L8.2 5"/><path d="M4 12l1.6 1.6L8.2 11"/><path d="M4 18l1.6 1.6L8.2 17"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20.4 12a8.4 8.4 0 1 1-2.6-6.1"/><path d="M20.6 4.2v5.2h-5.2"/></symbol>
+  <symbol id="i-archive" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="4.8" rx="1.6"/><path d="M5.2 8.8V19a1.4 1.4 0 0 0 1.4 1.4h10.8A1.4 1.4 0 0 0 18.8 19V8.8"/><path d="M10 13h4"/></symbol>
+  <symbol id="i-set" viewBox="0 0 24 24"><path d="M4 7h8M17 7h3M4 17h3M12 17h8"/><circle cx="14.5" cy="7" r="2.4"/><circle cx="9.5" cy="17" r="2.4"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.6"/><path d="M15.6 15.6L20.5 20.5"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.2"/><circle cx="12" cy="12" r="3.4"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M14.5 5.5L8 12l6.5 6.5"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M9.5 5.5L16 12l-6.5 6.5"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18" cy="12" r="1.4"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M4.5 12.5l5 5 10-11"/></symbol>
+</svg>
+
+<header class="top">
+  <div class="top-row">
+    <div class="brand"><i></i>三月任务管理</div>
+    <div class="top-actions">
+      <button class="iconbtn" data-act="ui:goals" aria-label="季度目标"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="#i-target"/></svg></button>
+      <button class="iconbtn" data-act="ui:search" aria-label="搜索"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-search"/></svg></button>
+    </div>
+  </div>
+  <div class="weekbar">
+    <button class="wkbtn" data-act="week:prev" aria-label="上一周"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-left"/></svg></button>
+    <div class="weekpill" data-act="week:pick">
+      <div class="wk" id="wkLabel">—</div>
+      <div class="wr" id="wrLabel">—</div>
+      <div id="nowChip"></div>
+    </div>
+    <button class="wkbtn" data-act="week:next" aria-label="下一周"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-right"/></svg></button>
+  </div>
+  <div id="banner"></div>
+</header>
+
+<main id="view"></main>
+
+<button class="fab" data-act="add:menu" aria-label="快速添加">
+  <svg width="25" height="25" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><use href="#i-plus"/></svg>
+</button>
+
+<nav class="tabbar" id="tabbar"></nav>
+<div class="overlay" id="sheet"></div>
+<div id="toast"></div>
+
+<script>
+"use strict";
+/* =========================================================
+   三月任务管理 — 单文件应用
+   数据：localStorage + JSON 文件 + 复制/粘贴兜底
+   ========================================================= */
+
+/* ---------------- 基础工具 ---------------- */
+const KEY = 'tm3.v1';
+const APP_VERSION = '__APP_VERSION__';   // 打包时由 build.py 替换成实际版本号
+const $ = s => document.querySelector(s);
+const pad = n => String(n).padStart(2, '0');
+const nowISO = () => new Date().toISOString();
+
+function esc(s){
+  return String(s == null ? '' : s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function startOfDay(d){ return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+function parseD(s){
+  if(!s) return null;
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s));
+  if(!m) return null;
+  return new Date(+m[1], +m[2]-1, +m[3]);
+}
+function dateStr(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+function fmtMD(d){ return pad(d.getMonth()+1)+'/'+pad(d.getDate()); }
+function fmtDue(s){
+  const d = parseD(s); if(!d) return '无截止';
+  const now = new Date();
+  return d.getFullYear()===now.getFullYear() ? fmtMD(d) : (d.getFullYear()+'/'+fmtMD(d));
+}
+function fmtDT(iso){
+  if(!iso) return '—';
+  const d = new Date(iso); if(isNaN(d)) return '—';
+  return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes());
+}
+function fmtH(n){
+  const v = Number(n)||0;
+  return (Math.round(v*10)/10).toString();
+}
+function uid(p){ return (p||'t') + Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+function daysBetween(a,b){ return Math.round((startOfDay(b)-startOfDay(a))/86400000); }
+
+/* ---------------- 周计算（ISO，周一起） ---------------- */
+function isoWeekKey(d){
+  const t = startOfDay(d);
+  const dayNum = (t.getDay()+6)%7;          // 周一=0
+  t.setDate(t.getDate() - dayNum + 3);       // 该周周四
+  const year = t.getFullYear();
+  const jan4 = new Date(year,0,4);
+  const j = (jan4.getDay()+6)%7;
+  const week1Mon = new Date(year,0,4-j);
+  const wk = 1 + Math.round((t - week1Mon)/(7*86400000));
+  return year + '-W' + pad(wk);
+}
+function weekStartOf(key){
+  const m = /^(\d{4})-W(\d{1,2})$/.exec(String(key||''));
+  if(!m) return startOfDay(new Date());
+  const y = +m[1], w = +m[2];
+  const jan4 = new Date(y,0,4);
+  const j = (jan4.getDay()+6)%7;
+  const mon = new Date(y,0,4-j);
+  mon.setDate(mon.getDate() + (w-1)*7);
+  return startOfDay(mon);
+}
+function addWeek(key, n){
+  const d = weekStartOf(key);
+  d.setDate(d.getDate() + n*7);
+  return isoWeekKey(d);
+}
+function weekRangeText(key){
+  const s = weekStartOf(key), e = new Date(s); e.setDate(s.getDate()+6);
+  return fmtMD(s) + '—' + fmtMD(e);
+}
+function weekNum(key){ const m=/(\d+)$/.exec(key); return m? +m[1] : 0; }
+// 把某个日期平移到指定周的同一星期几（周一=0）
+function shiftDateInto(dstr, wk){
+  const d = parseD(dstr);
+  if(!d) return dstr;
+  const mon = weekStartOf(wk);
+  const off = (d.getDay() + 6) % 7;
+  return dateStr(new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + off));
+}
+// 改周时同时把计划日期带过去，避免出现"周变了、日期还留在旧周"的错位
+function setTaskWeek(t, wk){
+  t.planned_week = wk;
+  if(t.planned_date) t.planned_date = shiftDateInto(t.planned_date, wk);
+}
+const TODAY_KEY = () => isoWeekKey(new Date());
+
+/* ---------------- 常量 ---------------- */
+const STATUS = {
+  pending:'待定', doing:'进行中', blocked:'阻塞等待',
+  done:'已完成', archived:'已归档', trash:'回收站'
+};
+const ACTIVE = ['pending','doing','blocked'];
+const QUADS = {
+  q1:{name:'重要且紧急', short:'P1', hint:'立刻做', color:'q1'},
+  q2:{name:'重要但不紧急', short:'P2', hint:'排进计划', color:'q2'},
+  q3:{name:'紧急但不重要', short:'P3', hint:'压缩/委派', color:'q3'},
+  q4:{name:'不重要不紧急', short:'P4', hint:'尽量删掉', color:'q4'}
+};
+const TIERS = {1:'硬门槛', 2:'关键路径', 3:'目标贡献', 4:'常规', 5:'可延/待定'};
+const GOAL_RANK = ['核心', '次核心', '第三'];
+const GOAL_SCORE = [30, 20, 10];
+
+/* ---------------- 状态 ---------------- */
+let D = null;
+let storageOK = true;
+// 表单里用户最后动的是"计划周"还是"计划日期"，决定冲突时谁说了算
+var FORM_TOUCH = { week:false, date:false };
+let formSubmit = null;
+let lastView = 'quad';
+
+const S = {
+  view:'quad',
+  week: TODAY_KEY(),
+  quadFilter:'all',
+  weekGroup:'priority',
+  capOpen:false,
+  reviewStep:0,
+  archiveFilter:'all',
+  archiveQ:'',
+  archiveMonth:'',
+  archiveWeek:'',
+  parentId:null,
+  goalsOpen:false
+};
+
+/* ---------------- 数据层 ---------------- */
+function defaultData(){
+  return {
+    version:1,
+    createdAt: nowISO(),
+    settings:{ weekHours:20, lastBackupAt:null, lastReviewWeek:null, reminderDays:3 },
+    quarterGoals:[
+      {id:'g1', title:''},
+      {id:'g2', title:''},
+      {id:'g3', title:''}
+    ],
+    weekHours:{},
+    parents:[],
+    tasks:[]
+  };
+}
+function normalize(d){
+  const base = defaultData();
+  if(!d || typeof d !== 'object') return base;
+  const out = Object.assign(base, d);
+  out.settings = Object.assign(base.settings, d.settings||{});
+  out.parents = Array.isArray(d.parents) ? d.parents : [];
+  out.tasks = Array.isArray(d.tasks) ? d.tasks : [];
+  out.weekHours = (d.weekHours && typeof d.weekHours==='object') ? d.weekHours : {};
+  if(!Array.isArray(out.quarterGoals) || out.quarterGoals.length!==3){
+    const g = Array.isArray(d.quarterGoals)? d.quarterGoals : [];
+    out.quarterGoals = [0,1,2].map(i=>({ id:'g'+(i+1), title: (g[i]&&g[i].title)||'' }));
+  }
+  out.tasks = out.tasks.filter(t=>t && t.id).map(t=>{
+    t.status = STATUS[t.status] ? t.status : 'pending';
+    t.importance = clampNum(t.importance,1,5,3);
+    t.urgency = clampNum(t.urgency,1,5,3);
+    t.estimated_hours = clampNum(t.estimated_hours,0,200,1);
+    t.operation_log = Array.isArray(t.operation_log)? t.operation_log : [];
+    t.planned_week = t.planned_week || S.week;
+    t.original_planned_week = t.original_planned_week || t.planned_week;
+    t.postponed_count = Number(t.postponed_count)||0;
+    if(t.auto_postpone === undefined) t.auto_postpone = true;
+    return t;
+  });
+  out.parents = out.parents.filter(p=>p && p.id);
+  return out;
+}
+function clampNum(v,min,max,def){
+  const n = Number(v);
+  if(!isFinite(n)) return def;
+  return Math.max(min, Math.min(max, n));
+}
+function loadData(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(raw){ return normalize(JSON.parse(raw)); }
+  }catch(e){ storageOK = false; }
+  return defaultData();
+}
+function save(){
+  try{
+    localStorage.setItem(KEY, JSON.stringify(D));
+  }catch(e){
+    storageOK = false;
+    toast('本地保存失败，请尽快用「复制备份文本」导出');
+  }
+}
+
+/* ---------------- 日志 ---------------- */
+function log(t, action, detail){
+  if(!t.operation_log) t.operation_log = [];
+  t.operation_log.unshift({ at: nowISO(), action: action, detail: detail||'' });
+  if(t.operation_log.length > 80) t.operation_log.length = 80;
+}
+
+/* ---------------- 查询 ---------------- */
+const taskById = id => D.tasks.find(t=>t.id===id);
+const parentById = id => D.parents.find(p=>p.id===id);
+const childrenOf = pid => D.tasks.filter(t=>t.parent_id===pid && t.status!=='trash');
+function goalTitle(gid){
+  if(!gid) return '';
+  const i = D.quarterGoals.findIndex(g=>g.id===gid);
+  if(i<0) return '';
+  return D.quarterGoals[i].title || ('目标'+(i+1));
+}
+function goalIndex(gid){
+  if(!gid) return -1;
+  return D.quarterGoals.findIndex(g=>g.id===gid);
+}
+function goalName(gid){
+  const i = goalIndex(gid);
+  if(i<0) return '';
+  const t = D.quarterGoals[i].title;
+  return t ? t : GOAL_RANK[i];
+}
+
+/* ---------------- 四象限 / 门槛 / 评分 ---------------- */
+function quadrantOf(t){
+  if(t.quadrant_override && t.quadrant) return t.quadrant;
+  const i = t.importance||3, u = t.urgency||3;
+  if(i>=4 && u>=4) return 'q1';
+  if(i>=4) return 'q2';
+  if(u>=4) return 'q3';
+  return 'q4';
+}
+function tierOf(t){
+  if(t.is_hard_deadline) return 1;
+  if(t.blocks_others) return 2;
+  if(t.quarter_goal) return 3;
+  // 可延/待定池：待定、无截止、重要度低、也没关联目标
+  if(t.status === 'pending' && !t.due_date && (t.importance||3) <= 2) return 5;
+  return 4;
+}
+function isOverdue(t){
+  const d = parseD(t.due_date);
+  if(!d) return false;
+  if(['done','archived','trash'].includes(t.status)) return false;
+  return d < startOfDay(new Date());
+}
+function scoreOf(t){
+  let s = 0;
+  if(t.is_hard_deadline) s += 100;
+  if(t.blocks_others) s += 50;
+  const gi = goalIndex(t.quarter_goal);
+  if(gi >= 0) s += (GOAL_SCORE[gi] || 0);
+  s += (t.importance||3) * 4;
+  const d = parseD(t.due_date);
+  if(d){
+    if(d < startOfDay(new Date())) s += 25;
+    else if(isoWeekKey(d) === S.week) s += 15;
+  }
+  if(t.task_type === 'urgent') s += 20;
+  return s;
+}
+function isPinned(t){
+  return t.task_type === 'urgent' && t.pinned !== false && t.planned_week === S.week;
+}
+function taskSort(a,b){
+  const pa = isPinned(a)?0:1, pb = isPinned(b)?0:1;
+  if(pa !== pb) return pa - pb;
+  const ta = tierOf(a), tb = tierOf(b);
+  if(ta !== tb) return ta - tb;
+  const sa = scoreOf(a), sb = scoreOf(b);
+  if(sa !== sb) return sb - sa;
+  const da = a.due_date || '9999-12-31', db = b.due_date || '9999-12-31';
+  if(da !== db) return da < db ? -1 : 1;
+  return String(a.created_at||'').localeCompare(String(b.created_at||''));
+}
+
+/* ---------------- 容量 ---------------- */
+function weekCapacity(k){
+  const v = (D.weekHours && D.weekHours[k] != null) ? D.weekHours[k] : D.settings.weekHours;
+  const n = Number(v);
+  return isFinite(n) && n > 0 ? n : 20;
+}
+function weekUsed(k){
+  return D.tasks
+    .filter(t=>t.planned_week===k && ACTIVE.includes(t.status))
+    .reduce((a,t)=>a + (Number(t.estimated_hours)||0), 0);
+}
+function capLevel(k){
+  const cap = weekCapacity(k), used = weekUsed(k);
+  const pct = cap>0 ? used/cap*100 : 0;
+  return { cap, used, pct, level: pct>100?'danger':pct>80?'warn':'ok', target: cap*0.8 };
+}
+function deferCandidates(k){
+  const { cap, used, target } = capLevel(k);
+  if(used <= target) return [];
+  let rest = used;
+  const list = D.tasks
+    .filter(t=>t.planned_week===k && ACTIVE.includes(t.status))
+    .sort(taskSort).reverse();   // 优先级最低的在前
+  const out = [];
+  for(const t of list){
+    if(rest <= target) break;
+    if(t.is_hard_deadline) continue;
+    out.push(t);
+    rest -= (Number(t.estimated_hours)||0);
+  }
+  return out;
+}
+function impactOf(extra, k){
+  const cap = weekCapacity(k), used = weekUsed(k);
+  const after = used + (Number(extra)||0);
+  const squeeze = [];
+  if(after > cap){
+    let over = after - cap;
+    const list = D.tasks
+      .filter(t=>t.planned_week===k && ACTIVE.includes(t.status))
+      .sort(taskSort).reverse();
+    for(const t of list){
+      if(over <= 0) break;
+      if(t.is_hard_deadline) continue;
+      squeeze.push(t);
+      over -= (Number(t.estimated_hours)||0);
+    }
+  }
+  return { cap, used, after, pct: cap>0? after/cap*100 : 0, squeeze };
+}
+
+/* ---------------- 顺延处理 ---------------- */
+function rollover(){
+  const cw = TODAY_KEY();
+  let moved = 0;
+  D.tasks.forEach(t=>{
+    if(!ACTIVE.includes(t.status)) return;
+    if(!t.auto_postpone) return;
+    if(!t.planned_week) { t.planned_week = cw; return; }
+    if(t.planned_week < cw){
+      const from = t.planned_week;
+      if(!t.original_planned_week) t.original_planned_week = from;
+      setTaskWeek(t, cw);
+      t.postponed_count = (Number(t.postponed_count)||0) + 1;
+      log(t, '自动顺延', '从 ' + from + ' 顺延至 ' + cw);
+      moved++;
+    }
+  });
+  if(moved) save();
+  return moved;
+}
+
+/* ---------------- 备份提示 ---------------- */
+function backupState(){
+  const at = D.settings.lastBackupAt;
+  if(!at) return { days:null, warn:true, text:'尚未备份，建议立即备份一次' };
+  const days = daysBetween(new Date(at), new Date());
+  const limit = Number(D.settings.reminderDays)||3;
+  return {
+    days: days,
+    warn: days >= limit,
+    text: days<=0 ? '今天已备份' : ('已 ' + days + ' 天未备份')
+  };
+}
+
+/* ---------------- 渲染：顶栏 ---------------- */
+function renderTop(){
+  $('#wkLabel').textContent = S.week;
+  $('#wrLabel').textContent = weekRangeText(S.week);
+  const now = TODAY_KEY();
+  $('#nowChip').innerHTML = (S.week !== now)
+    ? '<span class="nowbtn" data-act="week:now">回到本周 ' + now + '</span>' : '';
+  const bs = backupState();
+  const el = $('#banner');
+  if(!storageOK){
+    el.innerHTML = '<div class="banner" style="background:#fdecec;border-color:#f7c6c6;color:#b3372f"><div class="grow"><b>本地存储不可用</b>，数据无法自动保存。请用设置页的「复制备份文本」手动留存。</div></div>';
+    return;
+  }
+  if(bs.warn){
+    el.innerHTML = '<div class="banner"><div class="grow"><b>' + esc(bs.text) + '</b>，数据只在本机，换设备或清理缓存会丢。</div>'
+      + '<button class="btn sm ghost" data-act="ui:backup">去备份</button></div>';
+  } else {
+    el.innerHTML = '';
+  }
+}
+
+/* ---------------- 渲染：任务卡 ---------------- */
+function tierBadges(t){
+  let h = '';
+  if(t.is_hard_deadline) h += '<span class="b hard">硬门槛</span>';
+  if(t.blocks_others) h += '<span class="b path">关键路径</span>';
+  if(t.task_type === 'urgent') h += '<span class="b urg">' + (isPinned(t)?'紧急 · 置顶':'临时紧急') + '</span>';
+  if(t.status === 'blocked') h += '<span class="b block">阻塞</span>';
+  return h;
+}
+function taskCard(t){
+  const q = quadrantOf(t);
+  const ov = isOverdue(t);
+  const chips = [];
+  chips.push('<span class="chip ' + (ov?'danger':'') + '">' + (t.due_date ? ('截止 ' + fmtDue(t.due_date)) : '无截止') + '</span>');
+  if(Number(t.estimated_hours)) chips.push('<span class="chip">' + fmtH(t.estimated_hours) + 'h</span>');
+  if(t.quarter_goal) chips.push('<span class="chip goal">' + esc(goalName(t.quarter_goal)) + '</span>');
+  if(t.postponed_count > 0) chips.push('<span class="chip ' + (t.postponed_count>=2?'danger':'warn') + '">顺延×' + t.postponed_count + '</span>');
+  if(t.status !== 'pending') chips.push('<span class="chip">' + STATUS[t.status] + '</span>');
+  if(t.planned_date) chips.push('<span class="chip">计划 ' + fmtMD(parseD(t.planned_date)) + '</span>');
+
+  const p = t.parent_id ? parentById(t.parent_id) : null;
+  const sub = [];
+  if(p) sub.push('父任务：' + esc(p.title));
+  if(t.depends_on) sub.push('依赖：' + esc(t.depends_on));
+
+  return '<div class="task ' + q + '" data-act="task:open" data-id="' + t.id + '">'
+    + '<div class="task-top"><div class="task-title">' + esc(t.title) + '</div>'
+    + '<div class="task-badges">' + tierBadges(t) + '</div></div>'
+    + (t.next_action ? '<div class="task-na"><span>下一步 </span>' + esc(t.next_action) + '</div>' : '')
+    + '<div class="task-meta">' + chips.join('') + '</div>'
+    + (sub.length ? '<div class="task-sub">' + sub.join(' · ') + '</div>' : '')
+    + '</div>';
+}
+
+/* ---------------- 渲染：容量卡 ---------------- */
+function capCard(k, opts){
+  opts = opts || {};
+  const c = capLevel(k);
+  const fillCls = c.level==='ok' ? '' : c.level;
+  const defer = (c.pct > 80) ? deferCandidates(k) : [];
+  let h = '<div class="capcard ' + (c.level==='ok'?'':c.level) + '">'
+    + '<div class="cap-top"><div class="grow">'
+    + '<div class="cap-num">' + fmtH(c.used) + '<span class="u"> / ' + fmtH(c.cap) + ' 小时</span></div>'
+    + '<div class="cap-sub">已排 ' + Math.round(c.pct) + '% · 建议不超过 ' + fmtH(c.target) + 'h（80%）</div>'
+    + '</div>'
+    + (c.pct>80 ? '<button class="chip" data-act="ui:cap">' + (S.capOpen?'收起':'处理') + '</button>' : '')
+    + '</div>'
+    + '<div class="capbar"><div class="capfill ' + fillCls + '" style="width:' + Math.min(100, Math.max(1,c.pct)) + '%"></div>'
+    + '<div class="capmark" style="left:80%"></div></div>';
+
+  if(c.pct > 100){
+    h += '<div class="cap-sub" style="margin-top:7px;color:#c0392b">已超出上限 ' + fmtH(c.used-c.cap) + 'h，建议延期或委派。</div>';
+  } else if(c.pct > 80){
+    h += '<div class="cap-sub" style="margin-top:7px;color:#8a5a00">已超过 80% 建议线，留点缓冲更稳。</div>';
+  }
+
+  if(S.capOpen && c.pct > 80){
+    h += '<div class="caplist">';
+    if(defer.length){
+      h += '<div class="small muted" style="margin-bottom:4px">建议延期/委派候选（按优先级由低到高）</div>';
+      defer.forEach(t=>{
+        h += '<div class="li"><span class="grow">· ' + esc(t.title) + ' <span class="muted">' + fmtH(t.estimated_hours) + 'h</span></span>'
+          + '<button class="act" data-act="task:nextWeek" data-id="' + t.id + '">顺延下周</button></div>';
+      });
+    } else {
+      h += '<div class="small muted">剩余任务都是硬门槛，没有可延候选。考虑增加本周可用时间或减少范围。</div>';
+    }
+    h += '<div style="margin-top:8px"><button class="act" data-act="ui:weekhours">调整本周可用小时</button></div>';
+    h += '</div>';
+  }
+  h += '</div>';
+  return h;
+}
+
+/* ---------------- 视图：四象限 ---------------- */
+function viewQuadrants(){
+  const k = S.week;
+  const list = D.tasks.filter(t=>t.planned_week===k && ACTIVE.includes(t.status));
+  const byQ = {q1:[],q2:[],q3:[],q4:[]};
+  list.forEach(t=>{ byQ[quadrantOf(t)].push(t); });
+  Object.keys(byQ).forEach(q=>byQ[q].sort(taskSort));
+
+  const parents = D.parents;
+  let h = '';
+
+  if(!D.tasks.length && !parents.length){
+    let e = '<div class="card" style="text-align:center;padding:24px 16px">'
+      + '<div style="font-size:16px;font-weight:650">先把未来三个月的事放进来</div>'
+      + '<div class="small muted" style="margin-top:7px;line-height:1.6">按周安排 · 四象限粗筛<br>硬门槛细排 · 每周复盘</div>'
+      + '<div class="grid2" style="margin-top:16px">'
+      + '<button class="btn primary" data-act="add:task">添加第一个任务</button>'
+      + '<button class="btn ghost" data-act="parent:new">建一个项目</button>'
+      + '</div>'
+      + '<div class="hint" style="margin-top:12px">长任务先建成父任务，再拆成子任务排到每周。</div>'
+      + '</div>';
+    e += '<div class="sec"><h3>四个象限怎么用</h3></div>';
+    e += '<div class="qgrid">';
+    ['q1','q2','q3','q4'].forEach(q=>{
+      e += '<div class="qcell ' + q + '"><div class="qn"><span class="dot ' + q + '"></span>' + QUADS[q].name + '</div>'
+        + '<div class="qd">' + QUADS[q].hint + '</div></div>';
+    });
+    e += '</div>';
+    e += '<div class="hint" style="margin:12px 2px 0">重要/紧急打分后自动归类，也能手动移动。父任务只作进度容器，不进四象限。</div>';
+    return e;
+  }
+
+  if(parents.length){
+    h += '<div class="sec"><h3>项目进度</h3><span class="meta">父任务不参与排序</span></div>';
+    parents.forEach(p=>{
+      const ch = childrenOf(p.id);
+      const done = ch.filter(c=>c.status==='done'||c.status==='archived').length;
+      const pct = ch.length ? Math.round(done/ch.length*100) : 0;
+      h += '<div class="proj" data-act="parent:open" data-id="' + p.id + '">'
+        + '<div class="grow"><div class="pn">' + esc(p.title) + '</div>'
+        + '<div class="bar"><i style="width:' + pct + '%"></i></div>'
+        + '<div class="pm" style="margin-top:4px">' + done + '/' + ch.length + ' 子任务 · ' + pct + '%'
+        + (p.due_date ? ' · 截止 ' + fmtDue(p.due_date) : '') + '</div></div>'
+        + '<svg width="16" height="16" fill="none" stroke="#c2c7d0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-right"/></svg>'
+        + '</div>';
+    });
+  }
+
+  h += '<div class="sec"><h3>' + (S.week===TODAY_KEY()?'本周':'该周') + '四象限</h3><span class="meta">' + list.length + ' 项 · ' + fmtH(weekUsed(k)) + 'h</span></div>';
+  h += '<div class="qgrid">';
+  ['q1','q2','q3','q4'].forEach(q=>{
+    const hrs = byQ[q].reduce((a,t)=>a+(Number(t.estimated_hours)||0),0);
+    h += '<button class="qcell ' + q + (S.quadFilter===q?' on':'') + '" data-act="quad:filter" data-v="' + q + '">'
+      + '<div class="qn"><span class="dot ' + q + '"></span>' + QUADS[q].name + '</div>'
+      + '<div class="qd">' + QUADS[q].hint + '</div>'
+      + '<div class="qm">' + byQ[q].length + ' 项 · ' + fmtH(hrs) + 'h</div>'
+      + '</button>';
+  });
+  h += '</div>';
+  if(S.quadFilter !== 'all'){
+    h += '<div style="margin-top:8px"><button class="btn sm ghost wide" data-act="quad:filter" data-v="all">显示全部四个象限</button></div>';
+  }
+
+  ['q1','q2','q3','q4'].forEach(q=>{
+    if(S.quadFilter !== 'all' && S.quadFilter !== q) return;
+    const arr = byQ[q];
+    const hrs = arr.reduce((a,t)=>a+(Number(t.estimated_hours)||0),0);
+    h += '<div class="qhead"><span class="dot ' + q + '"></span>' + QUADS[q].name
+      + '<span class="meta">' + arr.length + ' 项 · ' + fmtH(hrs) + 'h</span></div>';
+    if(!arr.length){
+      h += '<div class="empty">这个象限暂时没有任务</div>';
+    } else {
+      h += arr.map(taskCard).join('');
+    }
+  });
+
+  h += '<div style="height:6px"></div>';
+  return h;
+}
+
+/* ---------------- 视图：本周待办 ---------------- */
+function viewWeek(){
+  const k = S.week;
+  const all = D.tasks.filter(t=>t.planned_week===k && ACTIVE.includes(t.status));
+  const runnable = all.filter(t=>t.status!=='blocked').sort(taskSort);
+  const blocked = all.filter(t=>t.status==='blocked').sort(taskSort);
+  const pool = runnable.filter(t=>tierOf(t)===5);
+  const main = runnable.filter(t=>tierOf(t)!==5);
+
+  let h = '';
+  h += '<div class="row" style="margin-bottom:10px">'
+    + '<button class="chip ' + (S.weekGroup==='priority'?'goal':'') + '" data-act="week:group" data-v="priority">按建议顺序</button>'
+    + '<button class="chip ' + (S.weekGroup==='day'?'goal':'') + '" data-act="week:group" data-v="day">按天展开</button>'
+    + '<span class="grow"></span>'
+    + '<span class="small muted">' + runnable.length + ' 项可执行</span>'
+    + '</div>';
+
+  h += capCard(k);
+
+  if(S.weekGroup === 'day'){
+    const days = [];
+    for(let i=0;i<7;i++){
+      const d = weekStartOf(k); d.setDate(d.getDate()+i);
+      days.push(dateStr(d));
+    }
+    const undated = runnable.filter(t=>!t.planned_date);
+    days.forEach(ds=>{
+      const arr = runnable.filter(t=>t.planned_date===ds).sort(taskSort);
+      const d = parseD(ds);
+      const wd = ['日','一','二','三','四','五','六'][d.getDay()];
+      const isToday = ds === dateStr(new Date());
+      h += '<div class="sec"><h3>' + fmtMD(d) + ' 周' + wd + (isToday?' · 今天':'') + '</h3><span class="meta">' + arr.length + ' 项</span></div>';
+      h += arr.length ? arr.map(taskCard).join('') : '<div class="empty" style="padding:10px">无安排</div>';
+    });
+    h += '<div class="sec"><h3>未指定日期</h3><span class="meta">' + undated.length + ' 项</span></div>';
+    h += undated.length ? undated.map(taskCard).join('') : '<div class="empty" style="padding:10px">无</div>';
+  } else {
+    h += '<div class="sec"><h3>建议执行顺序</h3><span class="meta">硬门槛分层 → 同层评分</span></div>';
+    if(!main.length){
+      h += '<div class="empty">本周还没有安排任务，点右下角 + 添加</div>';
+    } else {
+      const pinned = main.filter(t=>isPinned(t));
+      const normal = main.filter(t=>!isPinned(t));
+      if(pinned.length){
+        h += '<div class="qhead" style="margin-top:10px"><span class="chip q" style="background:#f3ecff;color:#6b3fd4">临时紧急 · 置顶</span>'
+          + '<span class="meta">' + pinned.length + ' 项</span></div>';
+        h += pinned.map(taskCard).join('');
+      }
+      let lastTier = -1;
+      normal.forEach(t=>{
+        const tr = tierOf(t);
+        if(tr !== lastTier){
+          h += '<div class="qhead" style="margin-top:10px"><span class="chip q">第' + tr + '层 · ' + TIERS[tr] + '</span>'
+            + '<span class="meta">' + normal.filter(x=>tierOf(x)===tr).length + ' 项</span></div>';
+          lastTier = tr;
+        }
+        h += taskCard(t);
+      });
+    }
+
+    if(pool.length){
+      h += '<div class="sec"><h3>可延 / 待定池</h3><span class="meta">' + pool.length + ' 项</span></div>';
+      h += pool.map(taskCard).join('');
+    }
+  }
+
+  if(blocked.length){
+    h += '<div class="sec"><h3>阻塞 / 等待</h3><span class="meta">不计入可执行清单</span></div>';
+    h += blocked.map(taskCard).join('');
+  }
+
+  h += '<div class="sec"><h3>本周操作</h3></div>'
+    + '<div class="grid2">'
+    + '<button class="btn ghost" data-act="add:menu">添加任务</button>'
+    + '<button class="btn ghost" data-act="ui:weekhours">本周可用时间</button>'
+    + '</div>';
+  h += '<div style="height:6px"></div>';
+  return h;
+}
+
+/* ---------------- 视图：周复盘 ---------------- */
+function revRow(t, hot){
+  const chips = [];
+  chips.push('<span class="chip">' + (t.due_date?('截止 '+fmtDue(t.due_date)):'无截止') + '</span>');
+  if(Number(t.estimated_hours)) chips.push('<span class="chip">' + fmtH(t.estimated_hours) + 'h</span>');
+  if(t.quarter_goal) chips.push('<span class="chip goal">' + esc(goalName(t.quarter_goal)) + '</span>');
+  if(t.postponed_count>0) chips.push('<span class="chip ' + (t.postponed_count>=2?'danger':'warn') + '">顺延×' + t.postponed_count + '</span>');
+  if(t.original_planned_week && t.original_planned_week!==t.planned_week) chips.push('<span class="chip">原计划 ' + t.original_planned_week + '</span>');
+
+  return '<div class="rev-row ' + (hot?'hot':'') + '">'
+    + '<div class="rev-head"><div class="rev-title" data-act="task:open" data-id="' + t.id + '">' + esc(t.title) + '</div>'
+    + '<div class="task-badges">' + tierBadges(t) + '</div></div>'
+    + '<div class="task-meta">' + chips.join('') + '</div>'
+    + (t.depends_on ? '<div class="task-sub">依赖：' + esc(t.depends_on) + '</div>' : '')
+    + '<div class="rev-acts">'
+    + '<button class="act p" data-act="task:complete" data-id="' + t.id + '">完成</button>'
+    + '<button class="act" data-act="task:postpone" data-id="' + t.id + '">顺延</button>'
+    + (t.postponed_count>0 ? '<button class="act" data-act="task:cancelPostpone" data-id="' + t.id + '">取消顺延</button>' : '')
+    + '<button class="act" data-act="task:planWeek" data-id="' + t.id + '">改周</button>'
+    + '<button class="act" data-act="task:menu" data-id="' + t.id + '">更多</button>'
+    + '</div></div>';
+}
+
+function viewReview(){
+  const k = S.week;
+  const step = S.reviewStep;
+  let h = '';
+
+  h += '<div class="steps">';
+  ['1 顺延','2 本周','3 收尾'].forEach((s,i)=>{
+    h += '<div class="step ' + (i===step?'on':(i<step?'done':'')) + '" data-act="review:step" data-v="' + i + '">' + s + '</div>';
+  });
+  h += '</div>';
+
+  if(step === 0){
+    const act = D.tasks.filter(t=>ACTIVE.includes(t.status));
+    const postponed = act.filter(t=>t.planned_week===k && (t.postponed_count>0 || (t.original_planned_week && t.original_planned_week!==t.planned_week)))
+      .sort((a,b)=> (b.postponed_count||0)-(a.postponed_count||0));
+    const leftover = act.filter(t=>t.planned_week < k).sort(taskSort);
+    const hotspots = postponed.filter(t=>t.postponed_count>=2);
+    const rest = postponed.filter(t=>t.postponed_count<2);
+
+    h += '<div class="note blue">新周开始后，未完成且未取消自动顺延的任务会进入本周，并累计顺延次数。顺延次数只用于提醒，不加排序分。</div>';
+
+    if(hotspots.length){
+      h += '<div class="sec"><h3>顺延 ≥2 次，需要正视</h3><span class="meta">' + hotspots.length + ' 项</span></div>';
+      h += hotspots.map(t=>revRow(t,true)).join('');
+    }
+
+    h += '<div class="sec"><h3>顺延进入本周</h3><span class="meta">' + rest.length + ' 项</span></div>';
+    h += rest.length ? rest.map(t=>revRow(t,false)).join('') : '<div class="empty">没有其他顺延任务</div>';
+
+    h += '<div class="sec"><h3>仍留在更早周的任务</h3><span class="meta">' + leftover.length + ' 项</span></div>';
+    h += leftover.length ? leftover.map(t=>revRow(t,true)).join('') : '<div class="empty">没有遗留</div>';
+
+    h += '<div class="stepnav"><button class="btn wide primary" data-act="review:step" data-v="1">下一步：确认本周待办</button></div>';
+    return h;
+  }
+
+  if(step === 1){
+    const all = D.tasks.filter(t=>t.planned_week===k && ACTIVE.includes(t.status)).sort(taskSort);
+    h += capCard(k);
+    h += '<div class="sec"><h3>本周待办确认</h3><span class="meta">' + all.length + ' 项</span></div>';
+    h += all.length ? all.map(t=>revRow(t, t.postponed_count>=2)).join('') : '<div class="empty">本周暂无任务</div>';
+    h += '<div class="note" style="margin-top:10px">按建议顺序逐条确认：能做完的保留，做不完的改周或移入待定池。</div>';
+    h += '<div class="stepnav"><button class="btn" data-act="review:step" data-v="0">上一步</button>'
+      + '<button class="btn grow primary" data-act="review:step" data-v="2">下一步：待定池</button></div>';
+    return h;
+  }
+
+  const pool = D.tasks.filter(t=>ACTIVE.includes(t.status) && tierOf(t)===5)
+    .sort((a,b)=> (a.planned_week||'').localeCompare(b.planned_week||''));
+  const unique = [];
+  const seen = {};
+  pool.forEach(t=>{ if(!seen[t.id]){ seen[t.id]=1; unique.push(t); } });
+
+  const c = capLevel(k);
+  const doneThisWeek = D.tasks.filter(t=>t.status==='done' && t.completed_at && isoWeekKey(new Date(t.completed_at))===k).length;
+
+  h += '<div class="sec"><h3>待定池处理</h3><span class="meta">' + unique.length + ' 项</span></div>';
+  if(unique.length){
+    unique.forEach(t=>{
+      h += '<div class="rev-row"><div class="rev-head"><div class="rev-title" data-act="task:open" data-id="' + t.id + '">' + esc(t.title) + '</div></div>'
+        + '<div class="task-meta"><span class="chip">' + t.planned_week + '</span>'
+        + '<span class="chip">' + fmtH(t.estimated_hours) + 'h</span>'
+        + (t.due_date?'<span class="chip">截止 '+fmtDue(t.due_date)+'</span>':'<span class="chip">无截止</span>')
+        + '</div>'
+        + '<div class="rev-acts">'
+        + '<button class="act p" data-act="task:nextWeek" data-id="' + t.id + '">加入下周</button>'
+        + '<button class="act" data-act="task:planWeek" data-id="' + t.id + '">指定周</button>'
+        + '<button class="act" data-act="task:menu" data-id="' + t.id + '">更多</button>'
+        + '</div></div>';
+    });
+  } else {
+    h += '<div class="empty">待定池是空的</div>';
+  }
+
+  h += '<div class="sec"><h3>收尾</h3></div>';
+  h += '<div class="card">'
+    + '<div class="kv"><span class="k">本周已排</span><span class="v">' + fmtH(c.used) + 'h / ' + fmtH(c.cap) + 'h（' + Math.round(c.pct) + '%）</span></div>'
+    + '<div class="kv"><span class="k">本周完成</span><span class="v">' + doneThisWeek + ' 项</span></div>'
+    + '<div class="kv"><span class="k">上次复盘</span><span class="v">' + (D.settings.lastReviewWeek || '—') + '</span></div>'
+    + '<div class="kv"><span class="k">上次备份</span><span class="v">' + (D.settings.lastBackupAt?fmtDT(D.settings.lastBackupAt):'从未') + '</span></div>'
+    + '</div>';
+
+  h += '<div class="grid2" style="margin-top:10px">'
+    + '<button class="btn ghost" data-act="review:finish">记下本次复盘</button>'
+    + '<button class="btn ghost" data-act="ui:backup">备份数据</button>'
+    + '</div>';
+  h += '<button class="btn ghost wide" style="margin-top:8px" data-act="review:restoreList">从归档 / 回收站恢复任务</button>';
+
+  h += '<div class="stepnav"><button class="btn grow" data-act="review:step" data-v="1">上一步</button></div>';
+  return h;
+}
+
+/* ---------------- 视图：归档 / 历史 ---------------- */
+function archiveData(){
+  const q = S.archiveQ.trim().toLowerCase();
+  let list = D.tasks.filter(t=>{
+    if(S.archiveFilter === 'all') return ['done','archived','trash'].includes(t.status);
+    if(S.archiveFilter === 'trash') return t.status==='trash';
+    return t.status === S.archiveFilter;
+  });
+  if(q){
+    list = list.filter(t=>{
+      const p = t.parent_id ? parentById(t.parent_id) : null;
+      const hay = [t.title, t.notes, t.next_action, p?p.title:'', goalName(t.quarter_goal)].join(' ').toLowerCase();
+      return hay.indexOf(q) >= 0;
+    });
+  }
+  if(S.archiveMonth){
+    list = list.filter(t=>{
+      const src = t.completed_at || t.archived_at || t.created_at;
+      return src && src.slice(0,7) === S.archiveMonth;
+    });
+  }
+  const wkMap = {};
+  list.forEach(t=>{
+    const src = t.completed_at || t.archived_at;
+    if(src) wkMap[isoWeekKey(new Date(src))] = 1;
+  });
+  const wkList = Object.keys(wkMap).sort().reverse();
+  if(S.archiveWeek){
+    list = list.filter(t=>{
+      const src = t.completed_at || t.archived_at;
+      return src && isoWeekKey(new Date(src)) === S.archiveWeek;
+    });
+  }
+  list.sort((a,b)=>{
+    const da = a.completed_at || a.archived_at || a.created_at || '';
+    const db = b.completed_at || b.archived_at || b.created_at || '';
+    return db.localeCompare(da);
+  });
+  return { list: list, weeks: wkList };
+}
+
+function archiveListHTML(){
+  const data = archiveData();
+  const list = data.list;
+  let h = '<div class="sec"><h3>记录</h3><span class="meta">' + list.length + ' 条</span></div>';
+  if(!list.length){
+    return h + '<div class="empty">没有符合条件的记录</div>';
+  }
+  list.forEach(t=>{
+    const p = t.parent_id ? parentById(t.parent_id) : null;
+    const meta = [];
+    if(t.completed_at) meta.push('完成 ' + fmtDT(t.completed_at));
+    if(t.archived_at) meta.push('归档 ' + fmtDT(t.archived_at));
+    if(t.due_date) meta.push('原截止 ' + fmtDue(t.due_date));
+    if(t.actual_hours) meta.push('实际 ' + fmtH(t.actual_hours) + 'h');
+    if(p) meta.push('父：' + p.title);
+    h += '<div class="rev-row">'
+      + '<div class="rev-head"><div class="rev-title" data-act="task:open" data-id="' + t.id + '">' + esc(t.title) + '</div>'
+      + '<span class="chip ' + (t.status==='trash'?'danger':'ok') + '">' + STATUS[t.status] + '</span></div>'
+      + '<div class="task-meta">' + meta.map(m=>'<span class="chip">' + esc(m) + '</span>').join('') + '</div>'
+      + '<div class="rev-acts">'
+      + '<button class="act p" data-act="task:restore" data-id="' + t.id + '">恢复</button>'
+      + (t.status==='trash' ? '<button class="act d" data-act="task:purge" data-id="' + t.id + '">彻底删除</button>' : '')
+      + '<button class="act" data-act="task:logs" data-id="' + t.id + '">操作记录</button>'
+      + '</div></div>';
+  });
+  return h;
+}
+
+function viewArchive(){
+  const data = archiveData();
+  const wkList = data.weeks;
+
+  let h = '<div class="searchbox"><input id="aq" type="text" placeholder="搜索任务名 / 备注 / 父任务" value="' + esc(S.archiveQ) + '" data-act="archive:q"></div>';
+
+  h += '<div class="row wrap" style="margin-top:9px">';
+  [['all','全部记录'],['done','已完成'],['archived','已归档'],['trash','回收站']].forEach(p=>{
+    h += '<button class="chip ' + (S.archiveFilter===p[0]?'goal':'') + '" data-act="archive:filter" data-v="' + p[0] + '">' + p[1] + '</button>';
+  });
+  h += '</div>';
+
+  h += '<div class="row" style="margin-top:9px">'
+    + '<input id="am" type="month" value="' + esc(S.archiveMonth) + '" data-act="archive:month" style="flex:1;font-size:14px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card)">'
+    + (wkList.length ? '<select id="aw" data-act="archive:week" style="flex:1;font-size:14px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card)">'
+        + '<option value="">全部周</option>'
+        + wkList.map(k=>'<option value="' + k + '"' + (S.archiveWeek===k?' selected':'') + '>' + k + '</option>').join('')
+        + '</select>' : '')
+    + '<button class="btn sm ghost" data-act="archive:clear">清空</button>'
+    + '</div>';
+
+  h += '<div id="alist">' + archiveListHTML() + '</div>';
+  h += '<div style="height:6px"></div>';
+  return h;
+}
+
+/* ---------------- 视图：父任务详情 ---------------- */
+function viewParent(pid){
+  const p = parentById(pid);
+  if(!p) return '<div class="empty">父任务不存在</div>';
+  const ch = D.tasks.filter(t=>t.parent_id===pid && t.status!=='trash');
+  const done = ch.filter(t=>t.status==='done'||t.status==='archived').length;
+  const pct = ch.length ? Math.round(done/ch.length*100) : 0;
+
+  let h = '<button class="btn sm ghost" data-act="ui:back" style="margin-bottom:10px">‹ 返回</button>';
+  h += '<div class="card">'
+    + '<div class="task-title" style="font-size:17px">' + esc(p.title) + '</div>'
+    + (p.total_goal ? '<div class="task-na" style="margin-top:6px">目标：' + esc(p.total_goal) + '</div>' : '')
+    + '<div class="bar" style="margin-top:10px;height:9px"><i style="width:' + pct + '%"></i></div>'
+    + '<div class="row" style="margin-top:6px"><span class="small muted grow">' + done + '/' + ch.length + ' 子任务完成 · ' + pct + '%</span>'
+    + '<span class="small muted">' + (p.due_date ? '总截止 ' + fmtDue(p.due_date) : '无总截止') + '</span></div>'
+    + (p.notes ? '<div class="task-sub" style="margin-top:8px">' + esc(p.notes) + '</div>' : '')
+    + '<div class="grid2" style="margin-top:11px">'
+    + '<button class="btn sm ghost" data-act="parent:edit" data-id="' + p.id + '">编辑</button>'
+    + '<button class="btn sm primary" data-act="add:child" data-id="' + p.id + '">新增子任务</button>'
+    + '</div>'
+    + '</div>';
+
+  const weeks = {};
+  ch.forEach(t=>{ (weeks[t.planned_week] = weeks[t.planned_week] || []).push(t); });
+  const keys = Object.keys(weeks).sort();
+
+  h += '<div class="sec"><h3>子任务（按周）</h3><span class="meta">' + ch.length + ' 项</span></div>';
+  if(!keys.length){
+    h += '<div class="empty">还没有子任务，先拆出第一步</div>';
+  }
+  keys.forEach(k=>{
+    const arr = weeks[k].sort(taskSort);
+    const hrs = arr.reduce((a,t)=>a+(Number(t.estimated_hours)||0),0);
+    h += '<div class="qhead"><span class="chip q">' + k + '</span><span class="meta">' + arr.length + ' 项 · ' + fmtH(hrs) + 'h</span></div>';
+    h += arr.map(taskCard).join('');
+  });
+
+  h += '<div class="sec"><h3>父任务操作</h3></div>'
+    + '<button class="btn ghost wide" data-act="parent:delete" data-id="' + p.id + '" style="color:#c0392b">删除父任务</button>';
+  h += '<div style="height:6px"></div>';
+  return h;
+}
+
+/* ---------------- 视图：设置 / 备份 ---------------- */
+function viewSettings(){
+  const bs = backupState();
+  const stat = {
+    active: D.tasks.filter(t=>ACTIVE.includes(t.status)).length,
+    done: D.tasks.filter(t=>t.status==='done').length,
+    trash: D.tasks.filter(t=>t.status==='trash').length,
+    parents: D.parents.length
+  };
+  const bytes = (function(){ try{ return new Blob([JSON.stringify(D)]).size; }catch(e){ return JSON.stringify(D).length; } })();
+
+  let h = '';
+
+  h += '<div class="sec"><h3>备份</h3><span class="meta">' + (bs.warn?'需要备份':'正常') + '</span></div>';
+  h += '<div class="card">'
+    + '<div class="kv"><span class="k">上次备份</span><span class="v">' + (D.settings.lastBackupAt ? fmtDT(D.settings.lastBackupAt) : '从未备份') + '</span></div>'
+    + '<div class="kv"><span class="k">数据量</span><span class="v">' + Math.max(1,Math.round(bytes/1024)) + ' KB</span></div>'
+    + '<div class="note" style="margin-top:9px">在 WebView / APK 中，文件下载与文件选择可能受限。优先用「复制备份文本」，粘贴到备忘录或聊天窗口保存。</div>'
+    + '<div class="grid2" style="margin-top:10px">'
+    + '<button class="btn primary" data-act="backup:copy">复制备份文本</button>'
+    + '<button class="btn ghost" data-act="backup:restore">粘贴恢复</button>'
+    + '</div>'
+    + '<div class="grid2" style="margin-top:8px">'
+    + '<button class="btn ghost" data-act="backup:export">导出 JSON</button>'
+    + '<button class="btn ghost" data-act="backup:import">导入 JSON</button>'
+    + '</div>'
+    + '<input type="file" id="fileIn" accept=".json,application/json,text/plain" style="display:none">'
+    + '</div>';
+
+  h += '<div class="sec"><h3>周容量</h3><span class="meta">' + S.week + '</span></div>';
+  h += '<div class="card">'
+    + '<div class="kv"><span class="k">默认每周可用小时</span><span class="v">' + fmtH(D.settings.weekHours) + ' h</span></div>'
+    + '<div class="kv"><span class="k">本周可用小时' + ((D.weekHours && D.weekHours[S.week] != null) ? '<span class="muted" style="font-size:11px"> · 已单独设置</span>' : '') + '</span><span class="v">' + fmtH(weekCapacity(S.week)) + ' h</span></div>'
+    + '<div class="grid2" style="margin-top:9px">'
+    + '<button class="btn sm ghost" data-act="settings:weekhours">改默认值</button>'
+    + '<button class="btn sm ghost" data-act="ui:weekhours">改本周</button>'
+    + '</div>'
+    + '<div class="hint">建议只安排可用时间的 70%—80%，超过 80% 黄灯，超过 100% 红灯。默认值只对没单独设置过的周生效。</div>'
+    + '</div>';
+
+  h += '<div class="sec"><h3>季度关键成果</h3><span class="meta">最多 3 个 · 影响排序权重</span></div>';
+  h += '<div class="card">';
+  D.quarterGoals.forEach((g,i)=>{
+    h += '<div class="kv"><span class="k">' + GOAL_RANK[i] + '（+' + GOAL_SCORE[i] + '）</span><span class="v">' + (g.title?esc(g.title):'未设置') + '</span></div>';
+  });
+  h += '<button class="btn sm ghost wide" style="margin-top:9px" data-act="ui:goals">编辑季度目标</button></div>';
+
+  h += '<div class="sec"><h3>父任务</h3><span class="meta">' + stat.parents + ' 个</span></div>';
+  h += '<div class="card">';
+  if(D.parents.length){
+    D.parents.forEach(p=>{
+      const ch = childrenOf(p.id);
+      const dn = ch.filter(c=>c.status==='done'||c.status==='archived').length;
+      h += '<div class="kv" data-act="parent:open" data-id="' + p.id + '"><span class="k" style="color:var(--ink)">' + esc(p.title) + '</span><span class="v muted">' + dn + '/' + ch.length + '</span></div>';
+    });
+  } else {
+    h += '<div class="hint">还没有父任务。父任务只作容器，不参与排序。</div>';
+  }
+  h += '<button class="btn sm ghost wide" style="margin-top:9px" data-act="parent:new">新建父任务</button></div>';
+
+  h += '<div class="sec"><h3>数据概况</h3></div>';
+  h += '<div class="card">'
+    + '<div class="kv"><span class="k">进行中任务</span><span class="v">' + stat.active + '</span></div>'
+    + '<div class="kv"><span class="k">已完成</span><span class="v">' + stat.done + '</span></div>'
+    + '<div class="kv"><span class="k">回收站</span><span class="v">' + stat.trash + '</span></div>'
+    + '<div class="kv"><span class="k">存储方式</span><span class="v">' + (storageOK?'本机 localStorage':'不可用') + '</span></div>'
+    + '</div>';
+
+  h += '<div class="sec"><h3>规则速览</h3></div>';
+  h += '<div class="card small muted" style="line-height:1.65">'
+    + '① 四象限粗筛：按重要/紧急自动归类，可手动覆盖。<br>'
+    + '② 硬门槛细排：硬截止 → 卡关键路径 → 目标贡献 → 常规 → 可延。<br>'
+    + '③ 同层评分（仅建议）：硬截止 +100，卡人 +50，目标 +30/20/10，重要度×4，本周内截止 +15，逾期 +25，临时紧急 +20。<br>'
+    + '④ 顺延次数只高亮，不加分。<br>'
+    + '⑤ 周容量按 80% 规划，超载给延期候选。'
+    + '</div>';
+
+  h += '<div class="sec"><h3>其他</h3></div>';
+  h += '<div class="grid2">'
+    + '<button class="btn ghost" data-act="settings:sample">载入示例数据</button>'
+    + '<button class="btn ghost" data-act="settings:reset" style="color:#c0392b">清空全部数据</button>'
+    + '</div>';
+  h += '<div class="hint" style="margin:10px 2px 0">数据只存在本机浏览器，不联网、不上传。清理浏览器数据会一并清空，请定期备份。</div>';
+  h += '<div class="hint" style="margin:6px 2px 0;color:#a9afba">版本 ' + esc(APP_VERSION === '__APP_VERSION__' ? '网页版' : APP_VERSION) + '</div>';
+  h += '<div style="height:6px"></div>';
+  return h;
+}
+
+/* ---------------- 主渲染 ---------------- */
+function render(opts){
+  opts = opts || {};
+  renderTop();
+  const y = window.scrollY;
+  let html = '';
+  switch(S.view){
+    case 'week': html = viewWeek(); break;
+    case 'review': html = viewReview(); break;
+    case 'archive': html = viewArchive(); break;
+    case 'settings': html = viewSettings(); break;
+    case 'parent': html = viewParent(S.parentId); break;
+    default: html = viewQuadrants();
+  }
+  $('#view').innerHTML = html;
+  renderTabbar();
+  bindInputs();
+  fixUse(document);
+  if(opts.top) window.scrollTo(0,0);
+  else window.scrollTo(0,y);
+}
+function renderTabbar(){
+  const tabs = [
+    ['quad','四象限','i-grid'],
+    ['week','本周','i-list'],
+    ['review','复盘','i-refresh'],
+    ['archive','归档','i-archive'],
+    ['settings','设置','i-set']
+  ];
+  $('#tabbar').innerHTML = tabs.map(t=>{
+    const on = (S.view===t[0]) || (t[0]==='quad' && S.view==='parent');
+    return '<button class="tab ' + (on?'on':'') + '" data-act="tab" data-v="' + t[0] + '">'
+      + '<svg fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#' + t[2] + '"/></svg>'
+      + '<span>' + t[1] + '</span></button>';
+  }).join('');
+}
+function bindInputs(){
+  const aq = document.getElementById('aq');
+  if(aq){
+    aq.addEventListener('input', function(){
+      S.archiveQ = this.value;
+      const box = document.getElementById('alist');
+      if(box){ box.innerHTML = archiveListHTML(); fixUse(box); }
+    });
+  }
+  const am = document.getElementById('am');
+  if(am){
+    am.addEventListener('change', function(){ S.archiveMonth = this.value; render(); });
+  }
+  const aw = document.getElementById('aw');
+  if(aw){
+    aw.addEventListener('change', function(){ S.archiveWeek = this.value; render(); });
+  }
+  const fi = document.getElementById('fileIn');
+  if(fi){
+    fi.addEventListener('change', function(){
+      const f = this.files && this.files[0];
+      if(!f) return;
+      const fr = new FileReader();
+      fr.onload = function(){
+        try{
+          const obj = parseBackup(String(fr.result));
+          if(!obj) throw new Error('bad');
+          confirmImport(obj);
+        }catch(e){
+          toast('文件解析失败，请确认是本应用导出的 JSON');
+        }
+      };
+      fr.onerror = function(){ toast('读取文件失败'); };
+      fr.readAsText(f);
+      this.value = '';
+    });
+  }
+}
+
+/* ---------------- Toast ---------------- */
+let toastTimer = null;
+function toast(msg){
+  const el = $('#toast');
+  el.textContent = msg;
+  el.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>el.classList.remove('on'), 2200);
+}
+
+/* ---------------- SVG 兼容（老 WebView 需要 xlink:href） ---------------- */
+function fixUse(root){
+  const scope = root || document;
+  const list = scope.querySelectorAll('use');
+  for(let i=0;i<list.length;i++){
+    const u = list[i];
+    const h = u.getAttribute('href') || u.getAttribute('xlink:href');
+    if(!h) continue;
+    try{ u.setAttributeNS('http://www.w3.org/1999/xlink','xlink:href',h); }catch(e){}
+  }
+}
+
+/* ---------------- Sheet ---------------- */
+function openSheet(title, body){
+  const o = $('#sheet');
+  o.innerHTML = '<div class="sheet" role="dialog" aria-modal="true">'
+    + '<div class="sheet-head"><div class="sheet-title">' + esc(title) + '</div>'
+    + '<button class="iconbtn" data-act="ui:close" aria-label="关闭"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><use href="#i-x"/></svg></button></div>'
+    + '<div class="sheet-body">' + body + '</div></div>';
+  o.classList.add('on');
+  document.body.style.overflow = 'hidden';
+  fixUse(o);
+}
+function closeSheet(){
+  const o = $('#sheet');
+  o.classList.remove('on');
+  o.innerHTML = '';
+  document.body.style.overflow = '';
+  formSubmit = null;
+}
+function dialog(opt){
+  const body = (opt.body || '')
+    + '<div class="sheet-actions">'
+    + '<button class="btn grow" data-act="ui:close">' + esc(opt.cancelText||'取消') + '</button>'
+    + '<button class="btn grow ' + (opt.danger?'danger':'primary') + '" data-act="dialog:ok">' + esc(opt.okText||'确定') + '</button>'
+    + '</div>';
+  openSheet(opt.title, body);
+  formSubmit = function(){
+    const r = opt.onOk ? opt.onOk() : true;
+    if(r !== false) closeSheet();
+    return false;
+  };
+}
+
+/* ---------------- 动作：导航 ---------------- */
+const ACT = {};
+
+ACT['ui:close'] = () => closeSheet();
+ACT['tab'] = el => {
+  const v = el.dataset.v;
+  S.view = v;
+  if(v === 'review') S.reviewStep = 0;
+  render({top:true});
+};
+ACT['ui:back'] = () => { S.view = lastView === 'parent' ? 'quad' : lastView; render({top:true}); };
+ACT['quad:filter'] = el => { S.quadFilter = el.dataset.v; render(); };
+ACT['week:group'] = el => { S.weekGroup = el.dataset.v; render(); };
+ACT['week:prev'] = () => { S.week = addWeek(S.week,-1); render(); };
+ACT['week:next'] = () => { S.week = addWeek(S.week,1); render(); };
+ACT['week:now'] = () => { S.week = TODAY_KEY(); render({top:true}); };
+ACT['week:pick'] = () => {
+  const now = TODAY_KEY();
+  let body = '<div class="sheet-list">';
+  const start = addWeek(now,-3);
+  for(let i=0;i<15;i++){
+    const k = addWeek(start,i);
+    const used = weekUsed(k);
+    body += '<button class="item" data-act="week:set" data-v="' + k + '">'
+      + '<div class="grow"><div class="t">' + k + (k===now?' · 本周':'') + '</div>'
+      + '<div class="d">' + weekRangeText(k) + ' · 已排 ' + fmtH(used) + 'h</div></div>'
+      + (k===S.week?'<span class="chip goal">当前</span>':'')
+      + '<svg class="arr" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-right"/></svg>'
+      + '</button>';
+  }
+  body += '</div>';
+  openSheet('选择周', body);
+};
+ACT['week:set'] = el => { S.week = el.dataset.v; closeSheet(); render({top:true}); };
+
+/* ---------------- 动作：容量 ---------------- */
+ACT['ui:cap'] = () => { S.capOpen = !S.capOpen; render(); };
+ACT['ui:weekhours'] = () => {
+  const k = S.week;
+  const cur = weekCapacity(k);
+  const own = (D.weekHours && D.weekHours[k] != null);
+  openForm('本周可用小时 · ' + k,
+    '<div class="field"><label>这一周你实际能投入多少小时</label>'
+    + '<input id="f_h" type="number" inputmode="decimal" min="0" step="0.5" value="' + cur + '"></div>'
+    + '<div class="hint">只影响 ' + k + ' 的容量校验。默认值是 ' + fmtH(D.settings.weekHours) + 'h，'
+    + (own ? '这一周目前是单独设置。' : '这一周还没单独设置，跟着默认值走。') + '</div>'
+    + (own ? '<button class="btn sm ghost wide" style="margin-top:8px" data-act="weekhours:reset">恢复默认（' + fmtH(D.settings.weekHours) + 'h）</button>' : ''),
+    '保存', function(){
+      const v = Number(V('f_h'));
+      if(!isFinite(v) || v < 0){ toast('请输入有效小时数'); return false; }
+      D.weekHours[k] = v;
+      save(); closeSheet(); render(); toast('已更新本周容量');
+      return true;
+    });
+};
+ACT['weekhours:reset'] = () => {
+  if(D.weekHours) delete D.weekHours[S.week];
+  save(); closeSheet(); render();
+  toast('已恢复默认 ' + fmtH(D.settings.weekHours) + 'h');
+};
+ACT['settings:weekhours'] = () => {
+  openForm('默认每周可用小时',
+    '<div class="field"><label>默认值（新周沿用）</label>'
+    + '<input id="f_h" type="number" inputmode="decimal" min="1" step="0.5" value="' + D.settings.weekHours + '"></div>',
+    '保存', function(){
+      const v = Number(V('f_h'));
+      if(!isFinite(v) || v <= 0){ toast('请输入有效小时数'); return false; }
+      D.settings.weekHours = v;
+      save(); closeSheet(); render(); toast('已保存默认值');
+      return true;
+    });
+};
+
+/* ---------------- 动作：季度目标 ---------------- */
+ACT['ui:goals'] = () => {
+  let body = '<div class="hint" style="margin-bottom:10px">锁定 3 个季度关键成果。任务关联后参与排序加权：核心 +30、次核心 +20、第三 +10。</div>';
+  D.quarterGoals.forEach((g,i)=>{
+    const cnt = D.tasks.filter(t=>t.quarter_goal===g.id && ACTIVE.includes(t.status)).length;
+    body += '<div class="field"><label>' + GOAL_RANK[i] + '（+' + GOAL_SCORE[i] + '）· 当前 ' + cnt + ' 个在办任务</label>'
+      + '<input id="g_' + i + '" type="text" maxlength="40" placeholder="例如：完成轮毂电机论文投稿" value="' + esc(g.title) + '"></div>';
+  });
+  body += '<div class="sheet-actions"><button class="btn grow" data-act="ui:close">取消</button>'
+    + '<button class="btn grow primary" data-act="goals:save">保存</button></div>';
+  openSheet('季度关键成果', body);
+};
+ACT['goals:save'] = () => {
+  for(let i=0;i<3;i++){
+    D.quarterGoals[i].title = (V('g_'+i)||'').trim().slice(0,40);
+  }
+  save(); closeSheet(); render(); toast('季度目标已更新');
+};
+
+/* ---------------- 动作：搜索 ---------------- */
+ACT['ui:search'] = () => {
+  openSheet('搜索任务',
+    '<div class="searchbox"><input id="sq" type="text" placeholder="输入关键词，如 论文 / 电机 / 复盘" autocomplete="off"></div>'
+    + '<div id="sr" style="margin-top:10px"></div>');
+  const inp = document.getElementById('sq');
+  if(inp){
+    inp.focus();
+    inp.addEventListener('input', function(){
+      const q = this.value.trim().toLowerCase();
+      const box = document.getElementById('sr');
+      if(!q){ box.innerHTML = '<div class="hint">输入关键词开始搜索，范围包含已归档与回收站。</div>'; return; }
+      const list = D.tasks.filter(t=>{
+        const p = t.parent_id ? parentById(t.parent_id) : null;
+        const hay = [t.title,t.next_action,t.notes,t.depends_on,p?p.title:'',goalName(t.quarter_goal)].join(' ').toLowerCase();
+        return hay.indexOf(q) >= 0;
+      }).slice(0,40);
+      if(!list.length){ box.innerHTML = '<div class="empty">没有找到</div>'; return; }
+      box.innerHTML = list.map(t=>{
+        return '<div class="rev-row" data-act="task:open" data-id="' + t.id + '">'
+          + '<div class="rev-head"><div class="rev-title">' + esc(t.title) + '</div>'
+          + '<span class="chip">' + STATUS[t.status] + '</span></div>'
+          + '<div class="task-meta"><span class="chip">' + t.planned_week + '</span>'
+          + (t.due_date?'<span class="chip">截止 '+fmtDue(t.due_date)+'</span>':'')
+          + (t.quarter_goal?'<span class="chip goal">'+esc(goalName(t.quarter_goal))+'</span>':'')
+          + '</div></div>';
+      }).join('');
+    });
+  }
+};
+
+/* ---------------- 动作：添加 ---------------- */
+ACT['add:menu'] = () => {
+  openSheet('快速添加',
+    '<div class="sheet-list">'
+    + item('临时紧急任务','进入本周、重要且紧急、置顶','add:urgent')
+    + item('独立任务','自己一条线推进，可单独排序','add:task')
+    + item('子任务','挂在某个父任务下，最多一层','add:task')
+    + item('新建父任务','长任务/项目容器，不参与排序','parent:new')
+    + '</div>'
+    + '<div class="hint" style="margin-top:10px">当前周：' + S.week + '（' + weekRangeText(S.week) + '）</div>');
+};
+function item(t,d,act,id){
+  return '<button class="item" data-act="' + act + '"' + (id?' data-id="'+id+'"':'') + '>'
+    + '<div class="grow"><div class="t">' + t + '</div><div class="d">' + d + '</div></div>'
+    + '<svg class="arr" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-right"/></svg></button>';
+}
+
+/* ---- 表单工具 ---- */
+function V(id){ const el = document.getElementById(id); return el ? el.value : ''; }
+function C(id){ const el = document.getElementById(id); return el ? !!el.checked : false; }
+function openForm(title, body, okText, onSubmit){
+  FORM_TOUCH = { week:false, date:false };
+  openSheet(title, body
+    + '<div class="sheet-actions"><button class="btn grow" data-act="ui:close">取消</button>'
+    + '<button class="btn grow primary" data-act="form:submit">' + esc(okText||'保存') + '</button></div>');
+  formSubmit = onSubmit;
+}
+ACT['form:submit'] = () => { if(formSubmit) formSubmit(); };
+ACT['dialog:ok'] = () => { if(formSubmit) formSubmit(); };
+
+function weekSelectOptions(sel){
+  const now = TODAY_KEY();
+  const base = addWeek(now, -4);
+  const out = [];
+  let hasSel = false;
+  for(let i=0;i<20;i++){
+    const k = addWeek(base,i);
+    if(k === sel) hasSel = true;
+    out.push('<option value="' + k + '"' + (k===sel?' selected':'') + '>' + k + ' · ' + weekRangeText(k) + (k===now?'（本周）':'') + '</option>');
+  }
+  if(sel && !hasSel) out.unshift('<option value="' + sel + '" selected>' + sel + '</option>');
+  return out.join('');
+}
+function goalOptions(sel){
+  let o = '<option value="">不关联</option>';
+  D.quarterGoals.forEach((g,i)=>{
+    o += '<option value="' + g.id + '"' + (sel===g.id?' selected':'') + '>' + GOAL_RANK[i] + '：' + esc(g.title || ('目标'+(i+1))) + '</option>';
+  });
+  return o;
+}
+function parentOptions(sel){
+  let o = '<option value="">无（独立任务）</option>';
+  D.parents.forEach(p=>{
+    o += '<option value="' + p.id + '"' + (sel===p.id?' selected':'') + '>' + esc(p.title) + '</option>';
+  });
+  return o;
+}
+function taskFormBody(t){
+  t = t || {};
+  const isNew = !t.id;
+  return ''
+    + '<div class="field"><label>任务名称 *</label><input id="f_title" type="text" maxlength="80" placeholder="动词开头，具体可交付" value="' + esc(t.title||'') + '"></div>'
+    + '<div class="field"><label>下一步行动</label><input id="f_next" type="text" maxlength="100" placeholder="下一次坐下来先做的第一件事" value="' + esc(t.next_action||'') + '"></div>'
+    + '<div class="f2">'
+    + '<div class="field"><label>父任务</label><select id="f_parent">' + parentOptions(t.parent_id) + '</select></div>'
+    + '<div class="field"><label>季度目标</label><select id="f_goal">' + goalOptions(t.quarter_goal) + '</select></div>'
+    + '</div>'
+    + '<div class="f2">'
+    + '<div class="field"><label>重要程度</label><select id="f_imp">' + [1,2,3,4,5].map(n=>'<option value="'+n+'"'+(Number(t.importance||3)===n?' selected':'')+'>'+n+' · '+['很低','较低','一般','较高','很高'][n-1]+'</option>').join('') + '</select></div>'
+    + '<div class="field"><label>紧急程度</label><select id="f_urg">' + [1,2,3,4,5].map(n=>'<option value="'+n+'"'+(Number(t.urgency||3)===n?' selected':'')+'>'+n+' · '+['很低','较低','一般','较高','很高'][n-1]+'</option>').join('') + '</select></div>'
+    + '</div>'
+    + '<div class="f2">'
+    + '<div class="field"><label>截止日期</label><input id="f_due" type="date" value="' + esc(t.due_date||'') + '"></div>'
+    + '<div class="field"><label>预计耗时（小时）</label><input id="f_hours" type="number" inputmode="decimal" min="0" step="0.5" value="' + (t.estimated_hours!=null?t.estimated_hours:1) + '"></div>'
+    + '</div>'
+    + '<div class="f2">'
+    + '<div class="field"><label>计划周</label><select id="f_week" onchange="FORM_TOUCH.week=true">' + weekSelectOptions(t.planned_week || S.week) + '</select></div>'
+    + '<div class="field"><label>计划日期（可选）</label><input id="f_date" type="date" onchange="FORM_TOUCH.date=true" value="' + esc(t.planned_date||'') + '"></div>'
+    + '</div>'
+    + '<div class="hint" style="margin:-4px 2px 10px">只改计划周时，计划日期会自动挪到那一周的同一星期几；只改日期时，计划周跟着日期走。</div>'
+    + '<div class="f2">'
+    + '<label class="check' + (t.is_hard_deadline?' on':'') + '"><input id="f_hard" type="checkbox"' + (t.is_hard_deadline?' checked':'') + '>硬截止，不可延期</label>'
+    + '<label class="check' + (t.blocks_others?' on':'') + '"><input id="f_blocks" type="checkbox"' + (t.blocks_others?' checked':'') + '>卡住别人/关键路径</label>'
+    + '</div>'
+    + '<div class="field" style="margin-top:11px"><label>依赖谁 / 等什么</label><input id="f_dep" type="text" maxlength="60" placeholder="例如：等导师反馈初稿" value="' + esc(t.depends_on||'') + '"></div>'
+    + '<div class="field"><label>备注</label><textarea id="f_notes" maxlength="500" placeholder="背景、标准、放弃条件">' + esc(t.notes||'') + '</textarea></div>'
+    + (isNew ? '<label class="check"><input id="f_urgent" type="checkbox">标记为临时紧急（+20 分，提示确认是否真重要）</label>' : '');
+}
+
+function readTaskForm(t){
+  const title = (V('f_title')||'').trim();
+  if(!title){ toast('请填写任务名称'); return null; }
+  const hours = Number(V('f_hours'));
+  let pw = V('f_week') || S.week;
+  let pd = V('f_date') || '';
+  if(pd){
+    const d = parseD(pd);
+    if(d){
+      if(FORM_TOUCH.week){
+        // 明确改了周：把计划日期平移到目标周的同一星期几，避免日期把周拽回去
+        pd = shiftDateInto(pd, pw);
+      } else {
+        // 没动周（可能只改了日期）：以日期所在周为准
+        pw = isoWeekKey(d);
+      }
+    }
+  }
+  return {
+    title: title,
+    next_action: (V('f_next')||'').trim(),
+    parent_id: V('f_parent') || null,
+    quarter_goal: V('f_goal') || null,
+    importance: clampNum(V('f_imp'),1,5,3),
+    urgency: clampNum(V('f_urg'),1,5,3),
+    due_date: V('f_due') || '',
+    estimated_hours: isFinite(hours) ? Math.max(0,hours) : 1,
+    planned_week: pw,
+    planned_date: pd,
+    is_hard_deadline: C('f_hard'),
+    blocks_others: C('f_blocks'),
+    depends_on: (V('f_dep')||'').trim(),
+    notes: (V('f_notes')||'').trim()
+  };
+}
+
+ACT['add:task'] = () => {
+  openForm('添加任务', taskFormBody({planned_week:S.week}), '添加', function(){
+    const o = readTaskForm();
+    if(!o) return false;
+    o.task_type = C('f_urgent') ? 'urgent' : 'normal';
+    const t = newTask(o);
+    D.tasks.push(t);
+    log(t,'创建','创建任务 · ' + t.planned_week);
+    save(); closeSheet(); render(); toast('已添加');
+    return true;
+  });
+};
+ACT['add:child'] = el => {
+  const pid = el.dataset.id;
+  openForm('新增子任务', taskFormBody({planned_week:S.week, parent_id:pid}), '添加', function(){
+    const o = readTaskForm();
+    if(!o) return false;
+    o.parent_id = pid;
+    o.task_type = 'normal';
+    const t = newTask(o);
+    D.tasks.push(t);
+    log(t,'创建','父任务：' + (parentById(pid)||{}).title);
+    save(); closeSheet(); render(); toast('子任务已添加');
+    return true;
+  });
+};
+function newTask(o){
+  const t = Object.assign({
+    id: uid('t'),
+    parent_id: null,
+    title: '',
+    next_action: '',
+    quarter_goal: null,
+    importance: 3,
+    urgency: 3,
+    due_date: '',
+    is_hard_deadline: false,
+    blocks_others: false,
+    estimated_hours: 1,
+    depends_on: '',
+    planned_week: TODAY_KEY(),
+    original_planned_week: TODAY_KEY(),
+    postponed_count: 0,
+    planned_date: '',
+    status: 'pending',
+    task_type: 'normal',
+    quadrant: '',
+    quadrant_override: false,
+    auto_postpone: true,
+    pinned: true,
+    created_at: nowISO(),
+    completed_at: null,
+    archived_at: null,
+    actual_hours: null,
+    notes: '',
+    operation_log: []
+  }, o);
+  t.original_planned_week = t.planned_week;
+  return t;
+}
+
+/* ---- 临时紧急 ---- */
+let urgentDraft = null;
+
+ACT['add:urgent'] = el => {
+  const back = el && el.dataset && el.dataset.back === '1';
+  const pre = back && urgentDraft ? urgentDraft : {title:'', hours:1, due:dateStr(new Date()), quad:'q1'};
+  openUrgent(pre);
+};
+
+function openUrgent(pre){
+  const k = S.week;
+  const c = capLevel(k);
+  openForm('临时紧急任务 · ' + k,
+    '<div class="field"><label>任务名称 *</label><input id="f_title" type="text" maxlength="80" placeholder="现在必须处理的事" value="' + esc(pre.title||'') + '"></div>'
+    + '<div class="f2">'
+    + '<div class="field"><label>预计耗时（小时）</label><input id="f_hours" type="number" inputmode="decimal" min="0.5" step="0.5" value="' + esc(pre.hours||1) + '"></div>'
+    + '<div class="field"><label>截止日期</label><input id="f_due" type="date" value="' + esc(pre.due||'') + '"></div>'
+    + '</div>'
+    + '<div class="field"><label>放入象限</label><select id="f_quad">'
+    + '<option value="q1"' + (pre.quad!=='q3'?' selected':'') + '>重要且紧急（默认，本周置顶）</option>'
+    + '<option value="q3"' + (pre.quad==='q3'?' selected':'') + '>紧急但不重要（压缩或委派）</option>'
+    + '</select></div>'
+    + '<div class="hint">当前已排 ' + fmtH(c.used) + 'h / ' + fmtH(c.cap) + 'h（' + Math.round(c.pct) + '%）。插入后会先算容量影响再确认。</div>',
+    '下一步',
+    function(){
+      const title = (V('f_title')||'').trim();
+      if(!title){ toast('请填写任务名称'); return false; }
+      const hours = Math.max(0.5, Number(V('f_hours'))||1);
+      const due = V('f_due') || '';
+      const q = V('f_quad') || 'q1';
+      urgentDraft = {title:title, hours:hours, due:due, quad:q};
+
+      const imp = impactOf(hours, k);
+      let body = '<div class="kv"><span class="k">本周已排</span><span class="v">' + fmtH(imp.used) + 'h / ' + fmtH(imp.cap) + 'h</span></div>';
+      body += '<div class="kv"><span class="k">插入后</span><span class="v" style="color:' + (imp.pct>100?'#c0392b':(imp.pct>80?'#8a5a00':'#0f7a48')) + '">' + fmtH(imp.after) + 'h（' + Math.round(imp.pct) + '%）</span></div>';
+      body += '<div class="kv"><span class="k">是否超载</span><span class="v">' + (imp.pct>100?'会超载':(imp.pct>80?'超过建议上限':'正常')) + '</span></div>';
+
+      if(imp.squeeze.length){
+        body += '<div class="hint" style="margin-top:11px;color:#8a5a00">为腾出空间，以下原计划会被挤占：</div>';
+        imp.squeeze.forEach(t=>{
+          body += '<div class="kv"><span class="k" style="color:var(--ink)">' + esc(t.title) + '</span><span class="v muted">' + fmtH(t.estimated_hours) + 'h</span></div>';
+        });
+        body += '<div class="hint">确认后不会自动改动它们，可到容量面板一键顺延。</div>';
+      } else if(imp.pct > 80){
+        body += '<div class="hint" style="margin-top:11px;color:#8a5a00">未超上限，但已超过 80% 建议线，缓冲变薄。</div>';
+      } else {
+        body += '<div class="hint" style="margin-top:11px">容量充足，不会挤占原计划。</div>';
+      }
+
+      const o = {
+        title: title,
+        estimated_hours: hours,
+        due_date: due,
+        planned_week: k,
+        task_type: 'urgent',
+        quadrant: q,
+        quadrant_override: true,
+        importance: q==='q1'?5:3,
+        urgency: 5,
+        next_action: '',
+        pinned: true
+      };
+      openSheet('插入影响', body
+        + '<div class="sheet-actions"><button class="btn grow" data-act="add:urgent" data-back="1">返回修改</button>'
+        + '<button class="btn grow primary" data-act="urgent:confirm">确认插入</button></div>');
+      formSubmit = function(){
+        const t = newTask(o);
+        t.original_planned_week = k;
+        D.tasks.push(t);
+        log(t,'创建','临时紧急插入 ' + k);
+        urgentDraft = null;
+        save(); closeSheet(); render(); toast(q==='q1'?'已置顶到重要且紧急':'已放入紧急但不重要');
+        return false;
+      };
+      return false;
+    });
+}
+ACT['urgent:confirm'] = () => { if(formSubmit) formSubmit(); };
+
+
+/* ---------------- 父任务表单 ---------------- */
+ACT['parent:new'] = () => {
+  openForm('新建父任务',
+    '<div class="field"><label>父任务名称 *</label><input id="p_title" type="text" maxlength="60" placeholder="例如：轮毂电机论文"></div>'
+    + '<div class="field"><label>总目标</label><input id="p_goal" type="text" maxlength="120" placeholder="最终要交付什么"></div>'
+    + '<div class="field"><label>总截止日</label><input id="p_due" type="date"></div>'
+    + '<div class="field"><label>备注</label><textarea id="p_notes" maxlength="400"></textarea></div>'
+    + '<div class="hint">父任务只作容器：不参与排序、不进四象限，进度按子任务完成数自动计算。</div>',
+    '创建', function(){
+      const title = (V('p_title')||'').trim();
+      if(!title){ toast('请填写名称'); return false; }
+      const p = { id: uid('p'), title: title, total_goal: (V('p_goal')||'').trim(), due_date: V('p_due')||'', notes:(V('p_notes')||'').trim(), created_at: nowISO() };
+      D.parents.push(p);
+      save(); closeSheet(); render(); toast('父任务已创建');
+      return true;
+    });
+};
+ACT['parent:edit'] = el => {
+  const p = parentById(el.dataset.id);
+  if(!p) return;
+  openForm('编辑父任务',
+    '<div class="field"><label>名称</label><input id="p_title" type="text" maxlength="60" value="' + esc(p.title) + '"></div>'
+    + '<div class="field"><label>总目标</label><input id="p_goal" type="text" maxlength="120" value="' + esc(p.total_goal||'') + '"></div>'
+    + '<div class="field"><label>总截止日</label><input id="p_due" type="date" value="' + esc(p.due_date||'') + '"></div>'
+    + '<div class="field"><label>备注</label><textarea id="p_notes" maxlength="400">' + esc(p.notes||'') + '</textarea></div>',
+    '保存', function(){
+      const title = (V('p_title')||'').trim();
+      if(!title){ toast('请填写名称'); return false; }
+      p.title = title; p.total_goal = (V('p_goal')||'').trim(); p.due_date = V('p_due')||''; p.notes = (V('p_notes')||'').trim();
+      save(); closeSheet(); render(); toast('已保存');
+      return true;
+    });
+};
+ACT['parent:open'] = el => {
+  lastView = (S.view==='parent') ? 'quad' : S.view;
+  S.parentId = el.dataset.id;
+  S.view = 'parent';
+  closeSheet();
+  render({top:true});
+};
+ACT['parent:delete'] = el => {
+  const p = parentById(el.dataset.id);
+  if(!p) return;
+  const ch = D.tasks.filter(t=>t.parent_id===p.id && t.status!=='trash');
+  dialog({
+    title:'删除父任务',
+    body:'<div class="hint">「' + esc(p.title) + '」下的 ' + ch.length + ' 个子任务会一起进入回收站，可在归档页恢复。父任务本身会被移除。</div>',
+    okText:'确认删除', danger:true,
+    onOk:function(){
+      D.tasks.forEach(t=>{ if(t.parent_id===p.id && t.status!=='trash'){ t.status='trash'; log(t,'删除','随父任务删除'); } });
+      D.parents = D.parents.filter(x=>x.id!==p.id);
+      save(); S.view='quad'; render({top:true}); toast('已移入回收站');
+      return true;
+    }
+  });
+};
+
+/* ---------------- 任务操作菜单 ---------------- */
+ACT['task:open'] = el => ACT['task:menu'](el);
+ACT['task:menu'] = el => {
+  const t = taskById(el.dataset.id);
+  if(!t) return;
+  const q = quadrantOf(t);
+  const c = capLevel(t.planned_week);
+
+  const body = ''
+    + '<div class="task-meta" style="margin-bottom:4px">'
+    + '<span class="chip ' + q + '">' + QUADS[q].name + '</span>'
+    + '<span class="chip">' + t.planned_week + '</span>'
+    + '<span class="chip">' + fmtH(t.estimated_hours) + 'h</span>'
+    + '<span class="chip ' + (isOverdue(t)?'danger':'') + '">' + (t.due_date?'截止 '+fmtDue(t.due_date):'无截止') + '</span>'
+    + '<span class="chip">第' + tierOf(t) + '层 · ' + TIERS[tierOf(t)] + '</span>'
+    + '<span class="chip">建议分 ' + scoreOf(t) + '</span>'
+    + '</div>'
+    + (t.next_action ? '<div class="task-na" style="margin:8px 0">下一步：' + esc(t.next_action) + '</div>' : '')
+    + (t.postponed_count>0 ? '<div class="hint" style="color:#c0392b">已顺延 ' + t.postponed_count + ' 次' + (t.original_planned_week?'，原计划周 ' + t.original_planned_week:'') + '。顺延不加分，但值得复盘原因。</div>' : '')
+    + '<div class="hr"></div>'
+    + '<div class="grid4">'
+    + '<button class="pickbtn" data-act="task:complete" data-id="' + t.id + '"><div class="pt">完成</div><div class="pd">记录完成时间</div></button>'
+    + '<button class="pickbtn" data-act="task:edit" data-id="' + t.id + '"><div class="pt">编辑</div><div class="pd">改全部字段</div></button>'
+    + '</div>'
+    + '<div class="sec" style="margin-top:14px"><h3>移动到象限</h3></div>'
+    + '<div class="grid4">'
+    + ['q1','q2','q3','q4'].map(x=>'<button class="pickbtn ' + (q===x?'on':'') + '" data-act="task:quadrant" data-id="' + t.id + '" data-v="' + x + '"><div class="pt" style="font-size:12.5px">' + QUADS[x].name + '</div><div class="pd">' + QUADS[x].hint + '</div></button>').join('')
+    + '</div>'
+    + '<div style="margin-top:8px"><button class="btn sm ghost wide" data-act="task:quadrant" data-id="' + t.id + '" data-v="auto">按重要/紧急自动归类</button></div>'
+    + '<div class="sec" style="margin-top:14px"><h3>状态</h3></div>'
+    + '<div class="row wrap">'
+    + ['pending','doing','blocked'].map(s=>'<button class="chip ' + (t.status===s?'goal':'') + '" data-act="task:status" data-id="' + t.id + '" data-v="' + s + '">' + STATUS[s] + '</button>').join('')
+    + '<button class="chip" data-act="task:block" data-id="' + t.id + '">标记阻塞</button>'
+    + '<button class="chip" data-act="task:archive" data-id="' + t.id + '">归档</button>'
+    + '</div>'
+    + '<div class="sec" style="margin-top:14px"><h3>计划</h3></div>'
+    + '<div class="sheet-list">'
+    + item('顺延到下周','本周未完成，移到 ' + addWeek(t.planned_week,1),'task:postpone',t.id)
+    + item('改到指定周','手动选择计划周','task:planWeek',t.id)
+    + (t.postponed_count>0 ? item('取消顺延','回到原计划周并停止自动顺延','task:cancelPostpone',t.id) : '')
+    + (t.task_type==='urgent' ? item(isPinned(t)?'取消本周置顶':'恢复本周置顶','临时紧急默认置顶，可按需取消','task:pin',t.id) : '')
+    + item('加入下周','待定池任务排入 ' + addWeek(TODAY_KEY(),1),'task:nextWeek',t.id)
+    + item('设置优先级','重要/紧急/硬截止/卡人','task:priority',t.id)
+    + '</div>'
+    + '<div class="sec" style="margin-top:14px"><h3>结构</h3></div>'
+    + '<div class="sheet-list">'
+    + item('拆出子任务','在 ' + addWeek(t.planned_week,1) + ' 新建一层子任务','task:split',t.id)
+    + (t.parent_id ? item('打开父任务', (parentById(t.parent_id)||{}).title || '父任务','parent:open',t.parent_id) : '')
+    + item('操作记录','查看创建/完成/顺延/改状态等日志','task:logs',t.id)
+    + '</div>'
+    + '<div class="sec" style="margin-top:14px"><h3>删除</h3></div>'
+    + '<button class="btn sm ghost wide" style="color:#c0392b" data-act="task:delete" data-id="' + t.id + '">移入回收站（可恢复）</button>'
+    + '<div class="hint">本周容量：' + fmtH(c.used) + 'h / ' + fmtH(c.cap) + 'h（' + Math.round(c.pct) + '%）</div>';
+
+  openSheet(t.title, body);
+};
+
+/* ---- 完成 ---- */
+ACT['task:complete'] = el => {
+  const t = taskById(el.dataset.id);
+  if(!t) return;
+  openForm('完成任务',
+    '<div class="field"><label>任务</label><div class="task-title">' + esc(t.title) + '</div></div>'
+    + '<div class="field"><label>实际耗时（小时）</label><input id="c_hours" type="number" inputmode="decimal" min="0" step="0.5" value="' + (t.estimated_hours||0) + '"></div>'
+    + '<div class="field"><label>完成备注（可选）</label><input id="c_note" type="text" maxlength="120" placeholder="产出在哪 / 有什么遗留"></div>'
+    + '<div class="hint">确认后从待办与四象限移除，进入归档，记录完成时间。</div>',
+    '确认完成', function(){
+      const h = Number(V('c_hours'));
+      t.actual_hours = isFinite(h) ? Math.max(0,h) : null;
+      t.status = 'done';
+      t.completed_at = nowISO();
+      t.archived_at = nowISO();
+      log(t,'完成','实际耗时 ' + (t.actual_hours!=null?fmtH(t.actual_hours)+'h':'-') + ((V('c_note')||'').trim()?(' · ' + V('c_note').trim()):''));
+      save(); closeSheet(); render(); toast('已完成，已进入归档');
+      return true;
+    });
+};
+
+/* ---- 编辑 ---- */
+ACT['task:edit'] = el => {
+  const t = taskById(el.dataset.id);
+  if(!t) return;
+  openForm('编辑任务', taskFormBody(t), '保存', function(){
+    const o = readTaskForm();
+    if(!o) return false;
+    const oldWeek = t.planned_week;
+    Object.assign(t, o);
+    if(o.planned_week !== oldWeek){
+      log(t,'改计划周','从 ' + oldWeek + ' 改到 ' + o.planned_week);
+    } else {
+      log(t,'编辑','更新任务信息');
+    }
+    save(); closeSheet(); render(); toast('已保存');
+    return true;
+  });
+};
+
+/* ---- 象限 ---- */
+ACT['task:quadrant'] = el => {
+  const t = taskById(el.dataset.id);
+  if(!t) return;
+  const v = el.dataset.v;
+  if(v === 'auto'){
+    t.quadrant_override = false;
+    t.quadrant = '';
+    log(t,'改象限','恢复自动归类 → ' + QUADS[quadrantOf(t)].name);
+    save(); render(); toast('已恢复自动归类');
+    return;
+  }
+  t.quadrant = v;
+  t.quadrant_override = true;
+  if(v === 'q1' && t.task_type !== 'urgent'){ t.importance = Math.max(t.importance,4); t.urgency = Math.max(t.urgency,4); }
+  log(t,'改象限','手动移至 ' + QUADS[v].name);
+  save(); closeSheet(); render(); toast('已移至' + QUADS[v].name);
+};
+
+/* ---- 状态 ---- */
+ACT['task:status'] = el => {
+  const t = taskById(el.dataset.id);
+  if(!t) return;
+  const v = el.dataset.v;
+  const old = t.status;
+  t.status = v;
+  if(v === 'done'){ t.completed_at = nowISO(); t.archived_at = nowISO(); }
+  log(t,'改状态',STATUS[old] + ' → ' + STATUS[v]);
+  save(); closeSheet(); render(); toast('状态已改为' + STATUS[v]);
+};
+
+/* ---- 阻塞 ---- */
+ACT['task:archive'] = el => {
+  const t = taskById(el.dataset.id);
+  if(!t) return;
+  t.status = 'archived';
+  t.archived_at = nowISO();
+  log(t,'归档','手动归档');
+  save(); closeSheet(); render(); toast('已归档，可在归档页恢复');
+};
+ACT['task:block'] = el => {
+  const t = taskById(el.dataset.id);
+  if(!t) return;
+  openForm('标记阻塞',
+    '<div class="field"><label>等谁 / 卡住什么 *</label><input id="b_dep" type="text" maxlength="60" placeholder="例如：等导师反馈 / 等设备排期" value="' + esc(t.depends_on||'') + '"></div>'
+    + '<div class="hint">标记后状态变为「阻塞等待」，不排进本周可执行清单，但仍占本周容量。</div>',
+    '标记', function(){
+      const v = (V('b_dep')||'').trim();
+      if(!v){ toast('请填写依赖对象'); return false; }
+      t.depends_on = v;
+      t.status = 'blocked';
+      log(t,'标记阻塞','等待：' + v);
+      save(); closeSheet(); render(); toast('已标记阻塞');
+      return true;
+    });
+};
+
+/* ---- 顺延 ---- */
+ACT['task:postpone'] = el => {
+  const t = taskById(el.dataset.id);
+  if(!t) return;
+  const from = t.planned_week;
+  const to = addWeek(from,1);
+  setTaskWeek(t, to);
+  if(!t.original_planned_week) t.original_planned_week = from;
+  t.postponed_count = (Number(t.postponed_count)||0)+1;
+  log(t,'顺延','从 ' + from + ' 延到 ' + to + '（第' + t.postponed_count + '次）');
+  save(); closeSheet(); render(); toast('已顺延到 ' + to);
+};
+
+ACT['task:cancelPostpone'] = el => {
+  const t = taskById(el.dataset.id);
+  if(!t) return;
+  const target = t.original_planned_week || addWeek(t.planned_week,-1);
+  const from = t.planned_week;
+  setTaskWeek(t, target);
+  t.postponed_count = 0;
+  t.auto_postpone = false;
+  log(t,'取消顺延','从 ' + from + ' 撤回至 ' + target + '，并停止自动顺延');
+  save(); closeSheet(); render(); toast('已撤回顺延，回到原计划周');
+};
+
+ACT['task:pin'] = el => {
+  const t = taskById(el.dataset.id);
+  if(!t) return;
+  const was = isPinned(t);
+  t.pinned = !was;
+  log(t,'改优先级', was ? '取消本周置顶' : '恢复本周置顶');
+  save(); closeSheet(); render(); toast(was ? '已取消置顶' : '已置顶');
+};
+
+ACT['task:nextWeek'] = el => {
+  const t = taskById(el.dataset.id);
+  if(!t) return;
+  const from = t.planned_week;
+  const to = addWeek(TODAY_KEY(),1);
+  setTaskWeek(t, to);
+  log(t,'改计划周','从 ' + from + ' 排入下周 ' + to);
+  save(); closeSheet(); render(); toast('已加入 ' + to);
+};
+
+ACT['task:planWeek'] = el => {
+  const t = taskById(el.dataset.id);
+  if(!t) return;
+  openForm('改到指定周',
+    '<div class="field"><label>当前计划周：' + t.planned_week + '</label>'
+    + '<select id="w_sel">' + weekSelectOptions(t.planned_week) + '</select></div>'
+    + '<div class="hint">手动改周不增加顺延次数，但会记录到操作日志。</div>',
+    '确定', function(){
+      const to = V('w_sel') || t.planned_week;
+      const from = t.planned_week;
+      if(to === from){ closeSheet(); return true; }
+      setTaskWeek(t, to);
+      if(!t.original_planned_week) t.original_planned_week = from;
+      log(t,'改计划周','从 ' + from + ' 改到 ' + to);
+      save(); closeSheet(); render(); toast('已改到 ' + to);
+      return true;
+    });
+};
+
+/* ---- 优先级 ---- */
+ACT['task:priority'] = el => {
+  const t = taskById(el.dataset.id);
+  if(!t) return;
+  openForm('优先级',
+    '<div class="f2">'
+    + '<div class="field"><label>重要程度</label><select id="p_imp">' + [1,2,3,4,5].map(n=>'<option value="'+n+'"'+(t.importance===n?' selected':'')+'>'+n+' · '+['很低','较低','一般','较高','很高'][n-1]+'</option>').join('') + '</select></div>'
+    + '<div class="field"><label>紧急程度</label><select id="p_urg">' + [1,2,3,4,5].map(n=>'<option value="'+n+'"'+(t.urgency===n?' selected':'')+'>'+n+' · '+['很低','较低','一般','较高','很高'][n-1]+'</option>').join('') + '</select></div>'
+    + '</div>'
+    + '<label class="check" style="margin-bottom:8px"><input id="p_hard" type="checkbox"' + (t.is_hard_deadline?' checked':'') + '>硬截止，不可延期（+100）</label>'
+    + '<label class="check" style="margin-bottom:8px"><input id="p_blocks" type="checkbox"' + (t.blocks_others?' checked':'') + '>卡住别人/关键路径（+50）</label>'
+    + '<label class="check"><input id="p_auto" type="checkbox"' + (!t.quadrant_override?' checked':'') + '>按分数自动归入象限</label>'
+    + '<div class="hint">改完立即重排；手动覆盖象限后，分数只影响同层顺序。</div>',
+    '保存', function(){
+      t.importance = clampNum(V('p_imp'),1,5,3);
+      t.urgency = clampNum(V('p_urg'),1,5,3);
+      t.is_hard_deadline = C('p_hard');
+      t.blocks_others = C('p_blocks');
+      t.quadrant_override = !C('p_auto');
+      if(!t.quadrant_override){ t.quadrant = ''; }
+      log(t,'改优先级','重要' + t.importance + '/紧急' + t.urgency + (t.is_hard_deadline?' · 硬截止':'') + (t.blocks_others?' · 卡人':''));
+      save(); closeSheet(); render(); toast('已更新');
+      return true;
+    });
+};
+
+/* ---- 拆子任务 ---- */
+ACT['task:split'] = el => {
+  const t = taskById(el.dataset.id);
+  if(!t) return;
+  const pw = addWeek(t.planned_week,1);
+  const pre = { planned_week: pw, parent_id: t.parent_id || null, quarter_goal: t.quarter_goal, importance: t.importance, urgency: t.urgency };
+  openForm('拆出子任务 · ' + pw,
+    (t.parent_id ? '' : '<div class="hint">该任务没有父任务，拆出的将是一条独立任务（最多一层嵌套）。</div>')
+    + taskFormBody(pre)
+    + '<div class="hint" style="margin-top:8px">来源：' + esc(t.title) + '</div>',
+    '创建', function(){
+      const o = readTaskForm();
+      if(!o) return false;
+      o.planned_week = pw;
+      o.parent_id = t.parent_id || null;
+      const nt = newTask(o);
+      D.tasks.push(nt);
+      log(nt,'创建','拆分自「' + t.title + '」');
+      log(t,'拆子任务','拆出「' + nt.title + '」到 ' + pw);
+      save(); closeSheet(); render(); toast('已拆出子任务');
+      return true;
+    });
+};
+
+/* ---- 日志 ---- */
+ACT['task:logs'] = el => {
+  const t = taskById(el.dataset.id);
+  if(!t) return;
+  const logs = (t.operation_log||[]);
+  let body = '<div class="kv"><span class="k">状态</span><span class="v">' + STATUS[t.status] + '</span></div>'
+    + '<div class="kv"><span class="k">计划周</span><span class="v">' + t.planned_week + '（原 ' + (t.original_planned_week||'—') + '，顺延 ' + t.postponed_count + ' 次）</span></div>'
+    + '<div class="kv"><span class="k">创建时间</span><span class="v">' + fmtDT(t.created_at) + '</span></div>'
+    + (t.completed_at?'<div class="kv"><span class="k">完成时间</span><span class="v">' + fmtDT(t.completed_at) + '</span></div>':'')
+    + '<div class="hr"></div>';
+  if(!logs.length){ body += '<div class="hint">暂无记录</div>'; }
+  else {
+    body += '<div class="sheet-list">';
+    logs.forEach(l=>{
+      body += '<div class="item" style="align-items:flex-start">'
+        + '<div class="grow"><div class="t" style="font-size:13px">' + esc(l.action) + '</div>'
+        + (l.detail?'<div class="d">' + esc(l.detail) + '</div>':'') + '</div>'
+        + '<div class="d" style="flex:0 0 auto">' + fmtDT(l.at) + '</div></div>';
+    });
+    body += '</div>';
+  }
+  openSheet('操作记录', body);
+};
+
+/* ---- 删除 / 恢复 ---- */
+ACT['task:delete'] = el => {
+  const t = taskById(el.dataset.id);
+  if(!t) return;
+  dialog({
+    title:'移入回收站',
+    body:'<div class="hint">「' + esc(t.title) + '」会进入回收站，可在「归档」页恢复或彻底删除。</div>',
+    okText:'移入回收站', danger:true,
+    onOk:function(){
+      t.status = 'trash';
+      t.archived_at = nowISO();
+      log(t,'删除','移入回收站');
+      save(); closeSheet(); render(); toast('已移入回收站');
+      return true;
+    }
+  });
+};
+ACT['task:restore'] = el => {
+  const t = taskById(el.dataset.id);
+  if(!t) return;
+  openForm('恢复到',
+    '<div class="field"><label>恢复到哪一周</label><select id="r_week">' + weekSelectOptions(TODAY_KEY()) + '</select></div>'
+    + '<div class="hint">恢复后状态变为「待定」，完成时间清空，操作日志保留。</div>',
+    '恢复', function(){
+      const w = V('r_week') || TODAY_KEY();
+      t.status = 'pending';
+      setTaskWeek(t, w);
+      t.completed_at = null;
+      t.archived_at = null;
+      if(!t.auto_postpone) t.auto_postpone = true;
+      log(t,'恢复','恢复到 ' + w);
+      save(); closeSheet(); render(); toast('已恢复到 ' + w);
+      return true;
+    });
+};
+ACT['task:purge'] = el => {
+  const t = taskById(el.dataset.id);
+  if(!t) return;
+  dialog({
+    title:'彻底删除（第 1/2 步）',
+    body:'<div class="hint" style="color:#c0392b">「' + esc(t.title) + '」及其操作记录将被永久删除，无法恢复。</div>'
+      + '<div class="hint" style="margin-top:8px">如果只是想先放一边，可以直接关掉，任务会留在回收站。</div>',
+    okText:'继续', danger:true,
+    onOk:function(){
+      dialog({
+        title:'再次确认（第 2/2 步）',
+        body:'<div class="hint">确认永久删除「' + esc(t.title) + '」？此操作不可撤销。</div>',
+        okText:'永久删除', danger:true,
+        onOk:function(){
+          D.tasks = D.tasks.filter(x=>x.id!==t.id);
+          save(); closeSheet(); render(); toast('已永久删除');
+          return true;
+        }
+      });
+      return false;
+    }
+  });
+};
+
+/* ---------------- 复盘收尾 ---------------- */
+ACT['review:step'] = el => {
+  S.reviewStep = clampNum(el.dataset.v,0,2,0);
+  render({top:true});
+};
+ACT['review:finish'] = () => {
+  D.settings.lastReviewWeek = S.week;
+  save(); render(); toast('已记录本次复盘（' + S.week + '）');
+};
+ACT['review:restoreList'] = () => {
+  const list = D.tasks.filter(t=>['done','archived','trash'].includes(t.status))
+    .sort((a,b)=>String(b.archived_at||'').localeCompare(String(a.archived_at||'')))
+    .slice(0,40);
+  let body = '<div class="hint" style="margin-bottom:8px">选一条任务恢复到指定周，恢复后状态变回「待定」，原操作记录会保留。</div>';
+  if(!list.length){
+    body += '<div class="empty">归档和回收站都是空的</div>';
+  } else {
+    body += '<div class="sheet-list">';
+    list.forEach(t=>{
+      body += '<div class="item" style="align-items:flex-start">'
+        + '<div class="grow"><div class="t">' + esc(t.title) + '</div>'
+        + '<div class="d">' + STATUS[t.status] + (t.planned_week?(' · ' + t.planned_week):'') + (t.due_date?(' · 截止 ' + fmtDue(t.due_date)):'') + '</div></div>'
+        + '<button class="act p" data-act="task:restore" data-id="' + t.id + '">恢复</button>'
+        + '</div>';
+    });
+    body += '</div>';
+  }
+  openSheet('恢复任务', body);
+};
+
+/* ---------------- 归档筛选 ---------------- */
+ACT['archive:filter'] = el => { S.archiveFilter = el.dataset.v; render(); };
+ACT['archive:clear'] = () => { S.archiveQ=''; S.archiveMonth=''; S.archiveWeek=''; S.archiveFilter='all'; render(); };
+
+/* ---------------- 备份 ---------------- */
+const B64 = {
+  enc: function(str){
+    try{ return btoa(unescape(encodeURIComponent(str))); }
+    catch(e){ return ''; }
+  },
+  dec: function(b64){
+    try{ return decodeURIComponent(escape(atob(String(b64).replace(/\s/g,'')))); }
+    catch(e){ return ''; }
+  }
+};
+function backupText(){
+  return 'TM3B|' + B64.enc(JSON.stringify(D));
+}
+function parseBackup(txt){
+  if(!txt) return null;
+  let s = String(txt).trim();
+  if(s.indexOf('TM3B|') === 0){
+    const dec = B64.dec(s.slice(5));
+    if(!dec) return null;
+    s = dec;
+  }
+  let obj = null;
+  try{ obj = JSON.parse(s); }catch(e){ return null; }
+  if(!obj || typeof obj !== 'object' || !Array.isArray(obj.tasks)) return null;
+  obj = normalize(obj);
+  return obj;
+}
+function markBackup(){
+  D.settings.lastBackupAt = nowISO();
+  save();
+  render();
+}
+function copyText(text, okMsg){
+  const done = () => { markBackup(); toast(okMsg || '已复制到剪贴板'); };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done).catch(()=>fallbackCopy(text, done));
+  } else {
+    fallbackCopy(text, done);
+  }
+}
+function fallbackCopy(text, done){
+  closeSheet();
+  openSheet('复制备份文本',
+    '<div class="hint" style="margin-bottom:8px">长按下方文本 → 全选 → 复制，粘贴到备忘录或聊天窗口保存。</div>'
+    + '<textarea id="bv" style="width:100%;height:180px;font-size:12px;line-height:1.5;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--soft);font-family:monospace">' + esc(text) + '</textarea>'
+    + '<div class="sheet-actions"><button class="btn grow primary" data-act="backup:select">全选文本</button></div>');
+  const ta = document.getElementById('bv');
+  if(ta){ ta.focus(); }
+  markBackup();
+  toast('请手动全选复制');
+}
+ACT['backup:copy'] = () => {
+  const txt = backupText();
+  copyText(txt, '备份文本已复制');
+};
+ACT['backup:select'] = () => {
+  const ta = document.getElementById('bv');
+  if(ta){ ta.focus(); ta.select(); try{ document.execCommand('copy'); toast('已尝试复制'); }catch(e){ toast('请长按手动复制'); } }
+};
+ACT['backup:restore'] = () => {
+  openSheet('粘贴恢复',
+    '<div class="hint" style="margin-bottom:8px">粘贴之前复制的备份文本，或本应用导出的 JSON 内容。</div>'
+    + '<textarea id="rv" style="width:100%;height:160px;font-size:12px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--soft);font-family:monospace" placeholder="TM3B|... 或 {&quot;tasks&quot;:[...]}"></textarea>'
+    + '<div class="sheet-actions"><button class="btn grow" data-act="ui:close">取消</button>'
+    + '<button class="btn grow primary" data-act="backup:doRestore">解析并恢复</button></div>');
+};
+ACT['backup:doRestore'] = () => {
+  const txt = V('rv');
+  const obj = parseBackup(txt);
+  if(!obj){ toast('无法识别这段内容，请检查是否完整'); return; }
+  confirmImport(obj);
+};
+function confirmImport(obj){
+  const n = obj.tasks.length, p = obj.parents.length;
+  dialog({
+    title:'导入会覆盖当前数据',
+    body:'<div class="hint">即将导入 <b>' + n + '</b> 个任务、<b>' + p + '</b> 个父任务，当前本机数据会被完全覆盖（不可撤销）。</div>'
+      + '<div class="hint" style="margin-top:8px">建议先「复制备份文本」留一份当前数据。</div>',
+    okText:'确认覆盖导入', danger:true,
+    onOk:function(){
+      D = obj;
+      save();
+      S.week = TODAY_KEY();
+      rollover();
+      closeSheet();
+      render({top:true});
+      toast('已导入 ' + n + ' 个任务');
+      return true;
+    }
+  });
+}
+ACT['backup:export'] = () => {
+  const data = JSON.stringify(D, null, 2);
+  const name = '三月任务管理-' + dateStr(new Date()) + '.json';
+
+  // Android 外壳里优先走原生保存，直接落到系统「下载」目录
+  if(window.AndroidBridge && typeof window.AndroidBridge.saveFile === 'function'){
+    try{
+      if(window.AndroidBridge.saveFile(name, data)){
+        markBackup();
+        toast('已保存到「下载」目录');
+        return;
+      }
+    }catch(e){ /* 落到浏览器下载逻辑 */ }
+  }
+
+  try{
+    const blob = new Blob([data], {type:'application/json'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1200);
+    markBackup();
+    toast('已导出 JSON（WebView 中可能保存受限）');
+  }catch(e){
+    toast('导出失败，请用「复制备份文本」');
+  }
+};
+ACT['backup:import'] = () => {
+  const fi = document.getElementById('fileIn');
+  if(fi) fi.click();
+  else toast('当前环境不支持文件选择，请用粘贴恢复');
+};
+ACT['ui:backup'] = () => { S.view='settings'; render({top:true}); };
+
+/* ---------------- 设置页其他 ---------------- */
+ACT['settings:sample'] = () => {
+  dialog({
+    title:'载入示例数据',
+    body:'<div class="hint">会覆盖当前数据，用于快速体验四象限、顺延、容量与复盘。建议先备份。</div>',
+    okText:'载入示例', danger:true,
+    onOk:function(){
+      D = sampleData();
+      save(); closeSheet(); render({top:true}); toast('示例数据已载入');
+      return true;
+    }
+  });
+};
+ACT['settings:reset'] = () => {
+  dialog({
+    title:'清空全部数据',
+    body:'<div class="hint" style="color:#c0392b">所有任务、父任务、季度目标与日志都会被删除，且无法恢复。确认前请先备份。</div>',
+    okText:'仍要清空', danger:true,
+    onOk:function(){
+      D = defaultData();
+      save(); closeSheet(); S.view='quad'; render({top:true});
+      toast('已清空');
+      return true;
+    }
+  });
+};
+
+/* ---------------- 示例数据 ---------------- */
+function sampleData(){
+  const d = defaultData();
+  const cw = TODAY_KEY();
+  d.settings.weekHours = 20;
+  d.quarterGoals = [
+    {id:'g1', title:'论文投稿'},
+    {id:'g2', title:'仿真验证'},
+    {id:'g3', title:'课程复盘'}
+  ];
+  const p1 = {id:'p_demo1', title:'轮毂电机论文', total_goal:'完成投稿版并送审', due_date:dateStr(new Date(Date.now()+60*864e5)), notes:'主体已完成，缺仿真章节', created_at:nowISO()};
+  d.parents.push(p1);
+  const mk = (o)=>{
+    const t = newTask(Object.assign({planned_week:cw, original_planned_week:cw}, o));
+    t.id = uid('t'); t.operation_log = [{at:nowISO(), action:'创建', detail:'示例数据'}];
+    d.tasks.push(t); return t;
+  };
+  mk({title:'修订第 3 章仿真结果', next_action:'补齐 Maxwell 磁密云图', parent_id:p1.id, quarter_goal:'g1', importance:5, urgency:4, due_date:dateStr(new Date(Date.now()+2*864e5)), is_hard_deadline:true, estimated_hours:6, planned_date:dateStr(new Date(Date.now()+1*864e5))});
+  mk({title:'整理 52 篇文献综述表', next_action:'补最后 8 篇的结论列', parent_id:p1.id, quarter_goal:'g1', importance:4, urgency:3, due_date:dateStr(new Date(Date.now()+9*864e5)), estimated_hours:4});
+  mk({title:'跑通 YASA 初始相位校准', next_action:'对比三组相位角', parent_id:p1.id, quarter_goal:'g2', importance:4, urgency:2, estimated_hours:5, blocks_others:true});
+  mk({title:'回复导师邮件', next_action:'确认下周组会时间', quarter_goal:'g3', importance:3, urgency:5, due_date:dateStr(new Date(Date.now()+1*864e5)), estimated_hours:1});
+  const p2 = mk({title:'课程作业批改', next_action:'登记分数', quarter_goal:'g3', importance:2, urgency:3, estimated_hours:3});
+  p2.postponed_count = 2; p2.original_planned_week = addWeek(cw,-2);
+  const p3 = mk({title:'整理桌面文件', quarter_goal:null, importance:1, urgency:1, estimated_hours:1, status:'pending'});
+  p3.planned_week = cw;
+  const b1 = mk({title:'等设备排期的振动测试', next_action:'催实验室排期', quarter_goal:'g2', importance:4, urgency:3, estimated_hours:4, depends_on:'实验室管理员', status:'blocked'});
+  return normalize(d);
+}
+
+/* ---------------- 事件分发 ---------------- */
+document.addEventListener('click', function(e){
+  const el = e.target.closest('[data-act]');
+  if(!el) return;
+  const act = el.dataset.act;
+  if(act === 'archive:q' || act === 'archive:month' || act === 'archive:week') return;
+  if(!ACT[act]) return;
+  e.preventDefault();
+  e.stopPropagation();
+  try{
+    ACT[act](el);
+  }catch(err){
+    console.error(err);
+    toast('操作失败：' + (err && err.message ? err.message : '未知错误'));
+  }
+}, false);
+
+document.addEventListener('DOMContentLoaded', function(){
+  $('#sheet').addEventListener('click', function(e){
+    if(e.target === this) closeSheet();
+  });
+});
+
+/* ---------------- 启动 ---------------- */
+(function boot(){
+  try{
+    D = loadData();
+  }catch(e){
+    D = defaultData();
+  }
+  S.week = TODAY_KEY();
+  S.view = 'quad';
+  const moved = rollover();
+  render({top:true});
+  if(moved){
+    setTimeout(()=>toast('已将 ' + moved + ' 个未完成任务自动顺延到本周'), 400);
+  }
+  if(!storageOK){
+    setTimeout(()=>toast('本地存储不可用，请及时复制备份'), 900);
+  }
+  let bootWeek = TODAY_KEY();
+  document.addEventListener('visibilitychange', function(){
+    if(document.visibilityState !== 'visible') return;
+    const cw = TODAY_KEY();
+    const m = rollover();
+    if(cw !== bootWeek){
+      if(S.week === bootWeek) S.week = cw;
+      bootWeek = cw;
+    }
+    if(m){ render(); toast('新的一周，已顺延 ' + m + ' 个任务'); }
+  });
+  window.addEventListener('beforeunload', function(){ save(); });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- 四象限：四个圆角方块，透明度暗示优先级梯度 -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:fillAlpha="1.0"
+        android:pathData="M33,27 H45 A6,6 0 0,1 51,33 V45 A6,6 0 0,1 45,51 H33 A6,6 0 0,1 27,45 V33 A6,6 0 0,1 33,27 Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:fillAlpha="0.88"
+        android:pathData="M63,27 H75 A6,6 0 0,1 81,33 V45 A6,6 0 0,1 75,51 H63 A6,6 0 0,1 57,45 V33 A6,6 0 0,1 63,27 Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:fillAlpha="0.88"
+        android:pathData="M33,57 H45 A6,6 0 0,1 51,63 V75 A6,6 0 0,1 45,81 H33 A6,6 0 0,1 27,75 V63 A6,6 0 0,1 33,57 Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:fillAlpha="0.55"
+        android:pathData="M63,57 H75 A6,6 0 0,1 81,63 V75 A6,6 0 0,1 75,81 H63 A6,6 0 0,1 57,75 V63 A6,6 0 0,1 63,57 Z" />
+</vector>
