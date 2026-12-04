@@ -1,0 +1,12 @@
+# 构建产物与签名材料，不要提交
+android/keystore/
+android/keystore.properties
+*.jks
+*.keystore
+android/build/
+android/assets/
+__pycache__/
+*.pyc
+.workbuddy/
+.DS_Store
+Thumbs.db
